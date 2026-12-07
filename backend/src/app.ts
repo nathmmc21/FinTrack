@@ -113,10 +113,27 @@ export function createApp() {
     res.status(404).json({ error: { code: 'NOT_FOUND', message: 'API endpoint not found' } });
   });
 
+  const setNoCacheHeaders = (res: express.Response) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+  };
+
   const indexHtmlPath = path.join(env.FRONTEND_DIST_DIR, 'index.html');
   if (fs.existsSync(indexHtmlPath)) {
-    app.use(express.static(env.FRONTEND_DIST_DIR));
+    app.use(
+      express.static(env.FRONTEND_DIST_DIR, {
+        setHeaders(res, filePath) {
+          if (filePath.endsWith('.html')) {
+            setNoCacheHeaders(res);
+          } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          }
+        },
+      })
+    );
     app.get('*', (_req, res) => {
+      setNoCacheHeaders(res);
       res.sendFile(indexHtmlPath);
     });
   } else {

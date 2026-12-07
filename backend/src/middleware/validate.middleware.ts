@@ -12,14 +12,14 @@ export function validate(schema: ZodSchema, target: ValidationTarget = 'body') {
       next();
     } catch (err) {
       if (err instanceof ZodError) {
-        return next(
-          new AppError(
-            400,
-            'VALIDATION_ERROR',
-            'Request validation failed',
-            err.errors.map((e) => ({ path: e.path.join('.'), message: e.message }))
-          )
-        );
+        const details = err.errors.map((e) => ({ path: e.path.join('.'), message: e.message }));
+        const first = details[0];
+        const message = first
+          ? first.path
+            ? `${first.path}: ${first.message}`
+            : first.message
+          : 'Request validation failed';
+        return next(new AppError(400, 'VALIDATION_ERROR', message, details));
       }
       next(err);
     }
