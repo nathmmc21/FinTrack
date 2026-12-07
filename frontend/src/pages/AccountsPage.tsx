@@ -156,7 +156,7 @@ export const AccountsPage: React.FC = () => {
               setFormError('');
               setTransferOpen(true);
             }}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 shadow-xs transition hover:bg-slate-50 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 shadow-xs transition hover:bg-slate-50 disabled:opacity-50"
           >
             <ArrowLeftRight className="h-4 w-4 text-indigo-600" />
             Transfer Funds
@@ -183,49 +183,51 @@ export const AccountsPage: React.FC = () => {
 
       {/* Net Worth Summary Banner */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Assets</span>
-          <p className="font-mono-num mt-2 text-2xl font-bold text-emerald-600">
+        <div className="ft-card p-5">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Assets</span>
+          <p className="font-mono-num mt-2 text-2xl font-extrabold text-emerald-600">
             {formatCurrency(data.netWorth.totalAssets)}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Liabilities</span>
-          <p className="font-mono-num mt-2 text-2xl font-bold text-rose-600">
+        <div className="ft-card p-5">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Liabilities</span>
+          <p className="font-mono-num mt-2 text-2xl font-extrabold text-rose-600">
             {formatCurrency(data.netWorth.totalLiabilities)}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-[#0B1220] p-5 text-white shadow-xs">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Net Portfolio Worth</span>
-          <p className="font-mono-num mt-2 text-2xl font-bold text-white">{formatCurrency(data.netWorth.netWorth)}</p>
+        <div className="ft-obsidian p-5">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300">Net Portfolio Worth</span>
+          <p className="font-mono-num mt-2 text-2xl font-extrabold text-white">{formatCurrency(data.netWorth.netWorth)}</p>
         </div>
       </div>
 
       {/* Assets */}
       <section className="space-y-3">
-        <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-slate-600">
+        <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600">
           <Landmark className="h-4 w-4 text-emerald-600" />
           Asset Accounts ({assets.length})
         </h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {assets.map((acc) => (
-            <div key={acc.account_id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div key={acc.account_id} className="ft-card relative overflow-hidden p-5">
               <div className="flex items-start justify-between">
                 <div>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-100">
                     {acc.account_type_name}
                   </span>
-                  <h3 className="mt-2 text-base font-bold text-slate-900">{acc.account_name}</h3>
+                  <h3 className="mt-2.5 text-base font-bold text-slate-900">{acc.account_name}</h3>
                   <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
                     <Building2 className="h-3.5 w-3.5" />
                     {acc.institution_name || 'Personal'} {acc.account_mask ? `•••• ${acc.account_mask}` : ''}
                   </p>
                 </div>
-                <Wallet className="h-5 w-5 text-slate-400" />
+                <div className="rounded-xl bg-slate-50 p-2.5 text-slate-500 ring-1 ring-slate-100">
+                  <Wallet className="h-5 w-5" />
+                </div>
               </div>
               <div className="mt-5 border-t border-slate-100 pt-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Available Balance</p>
-                <p className="font-mono-num mt-1 text-2xl font-bold text-slate-900">
+                <p className="font-mono-num mt-1 text-2xl font-extrabold text-slate-900">
                   {formatCurrency(acc.current_balance, acc.currency)}
                 </p>
               </div>
@@ -234,9 +236,9 @@ export const AccountsPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Liabilities */}
+      {/* Liabilities (Virtual Credit Card Design) */}
       <section className="space-y-3">
-        <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-slate-600">
+        <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600">
           <CreditCard className="h-4 w-4 text-rose-600" />
           Credit &amp; Liability Accounts ({liabilities.length})
         </h2>
@@ -251,37 +253,42 @@ export const AccountsPage: React.FC = () => {
               const limit = Number(acc.credit_limit || 0);
               const util = limit > 0 ? Math.min((bal / limit) * 100, 100) : 0;
               return (
-                <div key={acc.account_id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-                  <div className="flex items-start justify-between">
+                <div key={acc.account_id} className="ft-obsidian relative overflow-hidden p-5">
+                  <div
+                    className="pointer-events-none absolute -right-10 -bottom-10 h-36 w-36 rounded-full opacity-25 blur-2xl"
+                    style={{ background: 'radial-gradient(circle, #6366F1 0%, transparent 70%)' }}
+                  />
+                  <div className="relative flex items-start justify-between">
                     <div>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-200">
                         {acc.account_type_name}
                       </span>
-                      <h3 className="mt-2 text-base font-bold text-slate-900">{acc.account_name}</h3>
-                      <p className="mt-0.5 text-xs text-slate-500">
+                      <h3 className="mt-2.5 text-base font-bold text-white">{acc.account_name}</h3>
+                      <p className="mt-0.5 font-mono text-xs text-slate-400">
                         {acc.institution_name || 'Card Issuer'} {acc.account_mask ? `•••• ${acc.account_mask}` : ''}
                       </p>
                     </div>
-                    <CreditCard className="h-5 w-5 text-rose-500" />
+                    {/* Subtle EMV Chip Graphic */}
+                    <div className="h-7 w-9 rounded-md border border-amber-300/40 bg-gradient-to-br from-amber-200/30 to-amber-500/20" />
                   </div>
-                  <div className="mt-5 border-t border-slate-100 pt-4">
+                  <div className="relative mt-5 border-t border-white/10 pt-4">
                     <div className="flex items-baseline justify-between">
                       <div>
                         <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Current Balance</p>
-                        <p className="font-mono-num mt-1 text-2xl font-bold text-rose-600">
+                        <p className="font-mono-num mt-1 text-2xl font-extrabold text-white">
                           {formatCurrency(bal, acc.currency)}
                         </p>
                       </div>
                       {limit > 0 && (
-                        <span className="font-mono-num text-xs font-semibold text-slate-500">
+                        <span className="font-mono-num text-xs font-semibold text-slate-300">
                           {util.toFixed(1)}% of {formatCurrency(limit)}
                         </span>
                       )}
                     </div>
                     {limit > 0 && (
-                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                         <div
-                          className={`h-full rounded-full ${util > 50 ? 'bg-rose-600' : util > 30 ? 'bg-amber-500' : 'bg-emerald-600'}`}
+                          className={`h-full rounded-full ${util > 50 ? 'bg-rose-400' : util > 30 ? 'bg-amber-400' : 'bg-emerald-400'}`}
                           style={{ width: `${util}%` }}
                         />
                       </div>

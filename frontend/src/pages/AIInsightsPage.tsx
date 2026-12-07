@@ -191,7 +191,7 @@ export const AIInsightsPage: React.FC = () => {
       </div>
 
       {/* Interactive Forecast Chart */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+      <div className="ft-card p-6">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-base font-bold text-slate-900">3-Month Spending Projection &amp; 90% Confidence Band</h2>
@@ -266,7 +266,7 @@ export const AIInsightsPage: React.FC = () => {
       {/* Live AI Categorizer Sandbox + Actionable Insights */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Sandbox */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+        <div className="ft-card p-6">
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-indigo-600" />
             <h2 className="text-base font-bold text-slate-900">AI Raw Transaction Classifier Sandbox</h2>
@@ -324,7 +324,7 @@ export const AIInsightsPage: React.FC = () => {
         </div>
 
         {/* Detected Subscriptions */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+        <div className="ft-card p-6">
           <div className="flex items-center gap-2">
             <Repeat className="h-4 w-4 text-violet-600" />
             <h2 className="text-base font-bold text-slate-900">Detected Recurring Subscriptions ({subscriptions.length})</h2>
@@ -352,7 +352,7 @@ export const AIInsightsPage: React.FC = () => {
       </div>
 
       {/* Full Actionable Insights Feed */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+      <div className="ft-card p-6">
         <h2 className="mb-4 text-base font-bold text-slate-900">Actionable AI Financial Recommendations</h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {insights.map((ins) => {

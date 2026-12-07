@@ -200,19 +200,19 @@ export const AdminPage: React.FC = () => {
       {tab === 'analytics' && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="ft-card p-5">
               <p className="text-xs font-semibold uppercase text-slate-500">Tracked Transactions</p>
               <p className="font-mono-num mt-2 text-2xl font-bold text-slate-900">{analytics.counts.totalTransactions}</p>
               <p className="mt-1 text-xs text-slate-500">Across {analytics.counts.totalAccounts} active accounts</p>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="ft-card p-5">
               <p className="text-xs font-semibold uppercase text-slate-500">Platform Expense Volume</p>
               <p className="font-mono-num mt-2 text-2xl font-bold text-slate-900">
                 {formatCurrency(analytics.volume.totalExpenseVolume)}
               </p>
               <p className="mt-1 text-xs text-slate-500">Avg tx: {formatCurrency(analytics.volume.avgTransactionAmount)}</p>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="ft-card p-5">
               <p className="text-xs font-semibold uppercase text-slate-500">AI Categorization Agreement</p>
               <p className="font-mono-num mt-2 text-2xl font-bold text-emerald-600">
                 {analytics.aiTelemetry.acceptanceRatePct}%
@@ -221,7 +221,7 @@ export const AdminPage: React.FC = () => {
                 Avg confidence {(analytics.aiTelemetry.avgConfidence * 100).toFixed(1)}%
               </p>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="ft-card p-5">
               <p className="text-xs font-semibold uppercase text-slate-500">Active AI Rules</p>
               <p className="font-mono-num mt-2 text-2xl font-bold text-indigo-600">
                 {analytics.aiTelemetry.activeRulesCount}
@@ -230,7 +230,7 @@ export const AdminPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+          <div className="ft-card p-6">
             <h2 className="mb-4 text-base font-bold text-slate-900">Expense Distribution by Category</h2>
             <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -253,7 +253,7 @@ export const AdminPage: React.FC = () => {
       {/* Tab 2: Live PostgreSQL Catalog */}
       {tab === 'database' && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+          <div className="ft-card p-6">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
                 <Database className="h-4 w-4 text-emerald-600" />
@@ -274,7 +274,7 @@ export const AdminPage: React.FC = () => {
           </div>
 
           <div className="space-y-6">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+            <div className="ft-card p-6">
               <h2 className="mb-3 flex items-center gap-2 text-base font-bold text-slate-900">
                 <Layers className="h-4 w-4 text-indigo-600" />
                 Analytical SQL Views ({dbOverview.views.length})
@@ -288,7 +288,7 @@ export const AdminPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+            <div className="ft-card p-6">
               <h2 className="mb-3 flex items-center gap-2 text-base font-bold text-slate-900">
                 <Cpu className="h-4 w-4 text-sky-600" />
                 Stored Procedures &amp; PL/pgSQL Functions ({dbOverview.routines.length})
@@ -305,7 +305,7 @@ export const AdminPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+            <div className="ft-card p-6">
               <h2 className="mb-3 flex items-center gap-2 text-base font-bold text-slate-900">
                 <Zap className="h-4 w-4 text-amber-600" />
                 Active Triggers ({dbOverview.triggers.length})
@@ -325,7 +325,7 @@ export const AdminPage: React.FC = () => {
 
       {/* Tab 3: Users & RBAC */}
       {tab === 'users' && isAdmin && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+        <div className="ft-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase text-slate-500">
@@ -384,7 +384,7 @@ export const AdminPage: React.FC = () => {
 
       {/* Tab 4: Audit Logs */}
       {tab === 'audit' && isAdmin && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+        <div className="ft-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase text-slate-500">

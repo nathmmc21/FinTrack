@@ -144,7 +144,7 @@ export const BudgetsPage: React.FC = () => {
       )}
 
       {/* Overall Summary */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+      <div className="ft-card p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Monthly Budget Utilization</p>
@@ -184,7 +184,7 @@ export const BudgetsPage: React.FC = () => {
                   : { badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', bar: 'bg-emerald-600', label: 'On Track' };
 
             return (
-              <div key={b.budget_id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+              <div key={b.budget_id} className="ft-card p-5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2">

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" fill="none">
+  <defs>
+    <linearGradient id="ftBgLock" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1426" />
+      <stop offset="100%" stop-color="#132240" />
+    </linearGradient>
+    <linearGradient id="ftStroke" x1="14" y1="48" x2="50" y2="14" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981" />
+      <stop offset="55%" stop-color="#06B6D4" />
+      <stop offset="100%" stop-color="#6366F1" />
+    </linearGradient>
+    <linearGradient id="ftStem" x1="16" y1="16" x2="48" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399" />
+      <stop offset="100%" stop-color="#22D3EE" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#ftBgLock)" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="url(#ftStroke)" stroke-opacity="0.4" stroke-width="1.5" />
+  <path d="M18 47V21C18 18.2386 20.2386 16 23 16H46L41.5 23.5H26V29.5H39.5L35 36.5H26V47H18Z" fill="url(#ftStem)" />
+  <path d="M31 44.5L39.5 36L43.5 39.5L50 30.5" stroke="#818CF8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="50" cy="30.5" r="2.8" fill="#34D399" />
+  <text x="78" y="42" font-family="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" font-size="32" font-weight="800" letter-spacing="-0.8" fill="#0F172A">Fin<tspan fill="#059669">Track</tspan></text>
+</svg>

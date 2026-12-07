@@ -167,7 +167,7 @@ export const GoalsPage: React.FC = () => {
             const pct = Math.min(Number(g.progress_pct), 100);
             const isCompleted = g.status === 'completed';
             return (
-              <div key={g.goal_id} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+              <div key={g.goal_id} className="ft-card p-6">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">

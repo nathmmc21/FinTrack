@@ -277,7 +277,7 @@ export const TransactionsPage: React.FC = () => {
       )}
 
       {/* Filter Bar */}
-      <form onSubmit={handleSearchSubmit} className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs md:grid-cols-5">
+      <form onSubmit={handleSearchSubmit} className="ft-card grid grid-cols-1 gap-3 p-4 md:grid-cols-5">
         <div className="relative md:col-span-2">
           <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
           <input
@@ -340,7 +340,7 @@ export const TransactionsPage: React.FC = () => {
       </form>
 
       {/* Table */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+      <div className="ft-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">

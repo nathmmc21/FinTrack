@@ -1,8 +1,18 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { TrendingUp, ShieldCheck, Sparkles, Database, ArrowRight } from 'lucide-react';
+import {
+  ShieldCheck,
+  Sparkles,
+  Database,
+  ArrowRight,
+  Mail,
+  Lock,
+  User,
+  TrendingUp,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { ApiError } from '../api/client';
+import { BrandLogo } from '../components/BrandLogo';
 
 export const LoginPage: React.FC = () => {
   const { login, register } = useAuth();
@@ -47,73 +57,138 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#0B1220]">
-      {/* Left Brand Panel */}
-      <div className="hidden w-1/2 flex-col justify-between bg-gradient-to-br from-[#0B1220] via-[#111C33] to-[#162544] p-12 text-white lg:flex">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-indigo-600 shadow-lg">
-            <TrendingUp className="h-6 w-6 text-white" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-extrabold tracking-tight">FinTrack</h1>
-            <p className="text-xs text-slate-400">Financial Portfolio &amp; Budget Tracker</p>
-          </div>
+    <div className="flex min-h-screen bg-[#070D19]">
+      {/* Left Brand & Showcase Panel */}
+      <div className="relative hidden w-[52%] flex-col justify-between overflow-hidden bg-[#070D19] p-11 text-white lg:flex">
+        {/* Atmospheric generated artwork + radial scrim */}
+        <img
+          src="/hero-bg.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-55"
+        />
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 20% 18%, rgba(16,185,129,0.22), transparent 45%), radial-gradient(circle at 82% 78%, rgba(99,102,241,0.24), transparent 45%), linear-gradient(180deg, rgba(7,13,25,0.55) 0%, rgba(7,13,25,0.88) 100%)',
+          }}
+        />
+
+        <div className="relative z-10 flex items-center justify-between">
+          <BrandLogo theme="dark" size="lg" showTagline />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-300 backdrop-blur-md">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            AI Forecasting Live
+          </span>
         </div>
 
-        <div className="max-w-lg space-y-6">
-          <h2 className="text-4xl font-extrabold leading-tight tracking-tight">
-            Institutional clarity for your personal portfolio and spending.
-          </h2>
-          <p className="text-base text-slate-300">
-            Track multi-institution accounts, categorize raw bank feeds automatically with hybrid AI, and forecast your
-            next 3 months of cashflow with confidence intervals.
+        <div className="relative z-10 my-auto max-w-xl space-y-6 py-8">
+          <h1 className="text-4xl font-extrabold leading-[1.12] tracking-tight xl:text-[42px]">
+            Command your{' '}
+            <span className="bg-gradient-to-r from-emerald-300 via-cyan-300 to-indigo-300 bg-clip-text text-transparent">
+              net worth, budgets &amp; AI forecasts
+            </span>{' '}
+            in one ledger.
+          </h1>
+          <p className="max-w-lg text-sm leading-relaxed text-slate-300">
+            Track multi-institution accounts, auto-categorize messy bank feeds with hybrid AI, and project 3-month
+            spending trajectories backed by a normalized 3NF PostgreSQL engine.
           </p>
 
-          <div className="grid grid-cols-1 gap-4 pt-2">
-            <div className="flex items-start gap-3.5 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
-              <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-indigo-400" />
+          {/* Glassmorphic Live Preview Showcase Card */}
+          <div className="rounded-2xl border border-white/15 bg-slate-900/65 p-5 shadow-2xl backdrop-blur-xl">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
               <div>
-                <p className="text-sm font-semibold">AI Categorization &amp; Holt-Regression Forecasting</p>
-                <p className="mt-0.5 text-xs text-slate-400">
-                  Cleans messy bank strings, learns from your corrections, and flags Z-score anomalies &amp; overspend risks.
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  Portfolio Snapshot
                 </p>
+                <div className="mt-1 flex items-baseline gap-2.5">
+                  <span className="font-mono-num text-2xl font-bold text-white">$74,355.20</span>
+                  <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">
+                    <TrendingUp className="h-3 w-3" /> +6.4% MoM
+                  </span>
+                </div>
               </div>
+              <svg viewBox="0 0 110 38" className="h-10 w-28" aria-hidden="true">
+                <defs>
+                  <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#10B981" stopOpacity="0.4" />
+                    <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M2 32 L20 26 L38 28 L56 18 L74 20 L92 10 L108 5 L108 38 L2 38 Z"
+                  fill="url(#sparkFill)"
+                />
+                <path
+                  d="M2 32 L20 26 L38 28 L56 18 L74 20 L92 10 L108 5"
+                  fill="none"
+                  stroke="#34D399"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
+              </svg>
             </div>
-            <div className="flex items-start gap-3.5 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
-              <Database className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
-              <div>
-                <p className="text-sm font-semibold">3NF PostgreSQL Engine with Triggers &amp; Procedures</p>
-                <p className="mt-0.5 text-xs text-slate-400">
-                  15 normalized tables, 5 analytical views, PL/pgSQL transfer &amp; goal procedures, and real-time audit triggers.
-                </p>
+
+            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2">
+                <span className="rounded-md bg-white/10 px-2 py-1 font-mono text-[10px] text-slate-300">
+                  POS DEBIT STARBUCKS #4421
+                </span>
+                <span className="text-slate-400">&rarr;</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/25 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-200">
+                  <Sparkles className="h-3 w-3 text-indigo-300" />
+                  Dining &amp; Coffee (97%)
+                </span>
               </div>
+              <span className="font-mono-num font-semibold text-slate-200">-$7.45</span>
             </div>
-            <div className="flex items-start gap-3.5 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
-              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-sky-400" />
-              <div>
-                <p className="text-sm font-semibold">JWT + Rotating HttpOnly Tokens &amp; RBAC</p>
-                <p className="mt-0.5 text-xs text-slate-400">
-                  Role-based access control across User, Analyst, and Admin workspaces with bcrypt cost-12 hashing.
-                </p>
-              </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3 pt-1">
+            <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3 backdrop-blur-sm">
+              <Sparkles className="h-4 w-4 text-indigo-300" />
+              <p className="mt-2 text-xs font-bold text-white">Hybrid AI</p>
+              <p className="mt-0.5 text-[11px] text-slate-400">Naive Bayes + Holt Forecast</p>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3 backdrop-blur-sm">
+              <Database className="h-4 w-4 text-emerald-300" />
+              <p className="mt-2 text-xs font-bold text-white">3NF PostgreSQL</p>
+              <p className="mt-0.5 text-[11px] text-slate-400">15 Tables, Views &amp; Triggers</p>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3 backdrop-blur-sm">
+              <ShieldCheck className="h-4 w-4 text-cyan-300" />
+              <p className="mt-2 text-xs font-bold text-white">Active RBAC</p>
+              <p className="mt-0.5 text-[11px] text-slate-400">JWT + HttpOnly Rotation</p>
             </div>
           </div>
         </div>
 
-        <p className="text-xs text-slate-500">FinTrack Web Application &bull; PostgreSQL + TypeScript + React</p>
+        <p className="relative z-10 text-xs text-slate-400">
+          FinTrack Institutional Web App &bull; Encrypted HTTPS &amp; Audited SQL Ledger
+        </p>
       </div>
 
-      {/* Right Form Panel */}
-      <div className="flex flex-1 items-center justify-center bg-slate-50 p-6 sm:p-10">
-        <div className="w-full max-w-md space-y-6">
-          <div className="flex items-center gap-2.5 lg:hidden">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-indigo-600 text-white">
-              <TrendingUp className="h-5 w-5" />
-            </div>
-            <span className="text-xl font-extrabold text-slate-900">FinTrack</span>
+      {/* Right Authentication Panel */}
+      <div className="flex flex-1 items-center justify-center bg-[#F4F7FB] p-5 sm:p-10">
+        <div className="ft-animate-in w-full max-w-md space-y-5">
+          <div className="flex items-center justify-between lg:hidden">
+            <BrandLogo theme="light" size="md" showTagline />
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
+          <div className="ft-card p-7 sm:p-8">
+            <div className="mb-5">
+              <h2 className="text-xl font-extrabold tracking-tight text-slate-900">
+                {mode === 'login' ? 'Welcome back' : 'Create your workspace'}
+              </h2>
+              <p className="mt-1 text-xs text-slate-500">
+                {mode === 'login'
+                  ? 'Sign in to access your financial portfolio, budgets, and AI insights.'
+                  : 'Start tracking accounts, budgets, and financial goals in seconds.'}
+              </p>
+            </div>
+
             <div className="flex rounded-xl bg-slate-100 p-1">
               <button
                 type="button"
@@ -121,7 +196,7 @@ export const LoginPage: React.FC = () => {
                   setMode('login');
                   setError('');
                 }}
-                className={`flex-1 rounded-lg py-2 text-sm font-semibold transition ${
+                className={`flex-1 rounded-lg py-2 text-xs font-bold transition ${
                   mode === 'login' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-700'
                 }`}
               >
@@ -133,7 +208,7 @@ export const LoginPage: React.FC = () => {
                   setMode('register');
                   setError('');
                 }}
-                className={`flex-1 rounded-lg py-2 text-sm font-semibold transition ${
+                className={`flex-1 rounded-lg py-2 text-xs font-bold transition ${
                   mode === 'register' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-700'
                 }`}
               >
@@ -141,44 +216,59 @@ export const LoginPage: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <form onSubmit={handleSubmit} className="mt-5 space-y-4">
               {mode === 'register' && (
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">Full Name</label>
-                  <input
-                    type="text"
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Taylor Morgan"
-                    className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
-                  />
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                    Full Name
+                  </label>
+                  <div className="relative mt-1.5">
+                    <User className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                    <input
+                      type="text"
+                      required
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="Taylor Morgan"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-3.5 text-sm outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-100"
+                    />
+                  </div>
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">Email Address</label>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="alex@fintrack.app"
-                  className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
-                />
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  Email Address
+                </label>
+                <div className="relative mt-1.5">
+                  <Mail className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="alex@fintrack.app"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-3.5 text-sm outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-100"
+                  />
+                </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">Password</label>
-                <input
-                  type="password"
-                  required
-                  minLength={8}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
-                />
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  Password
+                </label>
+                <div className="relative mt-1.5">
+                  <Lock className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                  <input
+                    type="password"
+                    required
+                    minLength={8}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-3.5 text-sm outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-100"
+                  />
+                </div>
               </div>
 
               {error && (
@@ -190,7 +280,7 @@ export const LoginPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0B1426] to-[#162747] px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-slate-900/15 transition hover:brightness-110 disabled:opacity-60"
               >
                 {submitting ? 'Authenticating...' : mode === 'login' ? 'Sign In to FinTrack' : 'Create Portfolio Account'}
                 <ArrowRight className="h-4 w-4" />
@@ -199,45 +289,53 @@ export const LoginPage: React.FC = () => {
 
             {/* Quick Demo Accounts */}
             <div className="mt-6 border-t border-slate-100 pt-5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">One-Click Demo Workspaces (RBAC)</p>
-              <div className="mt-3 grid grid-cols-1 gap-2">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                One-Click Demo Workspaces (RBAC)
+              </p>
+              <div className="mt-2.5 grid grid-cols-1 gap-2">
                 <button
                   type="button"
                   disabled={submitting}
                   onClick={() => handleDemoLogin('alex@fintrack.app', 'FinTrack!2026')}
-                  className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2 text-left transition hover:bg-emerald-100/70"
+                  className="group flex items-center justify-between rounded-xl border border-emerald-200/80 bg-emerald-50/60 px-3.5 py-2.5 text-left transition hover:border-emerald-300 hover:bg-emerald-50"
                 >
                   <div>
                     <p className="text-xs font-bold text-emerald-950">Alex Rivera — Portfolio Owner</p>
-                    <p className="text-[11px] text-emerald-700">6 months of rich transactions, budgets, goals &amp; AI</p>
+                    <p className="text-[11px] text-emerald-700">6 months of transactions, budgets, goals &amp; AI</p>
                   </div>
-                  <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold uppercase text-white">User</span>
+                  <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-bold uppercase text-white shadow-xs">
+                    User
+                  </span>
                 </button>
 
                 <button
                   type="button"
                   disabled={submitting}
                   onClick={() => handleDemoLogin('analyst@fintrack.app', 'Analyst!2026')}
-                  className="flex items-center justify-between rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 py-2 text-left transition hover:bg-indigo-100/70"
+                  className="group flex items-center justify-between rounded-xl border border-indigo-200/80 bg-indigo-50/60 px-3.5 py-2.5 text-left transition hover:border-indigo-300 hover:bg-indigo-50"
                 >
                   <div>
                     <p className="text-xs font-bold text-indigo-950">Jordan Lee — Financial Analyst</p>
                     <p className="text-[11px] text-indigo-700">Read-only Platform AI Telemetry &amp; SQL Catalog</p>
                   </div>
-                  <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-bold uppercase text-white">Analyst</span>
+                  <span className="rounded-full bg-indigo-600 px-2.5 py-0.5 text-[10px] font-bold uppercase text-white shadow-xs">
+                    Analyst
+                  </span>
                 </button>
 
                 <button
                   type="button"
                   disabled={submitting}
                   onClick={() => handleDemoLogin('admin@fintrack.app', 'Admin!2026')}
-                  className="flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50/70 px-3.5 py-2 text-left transition hover:bg-rose-100/70"
+                  className="group flex items-center justify-between rounded-xl border border-rose-200/80 bg-rose-50/60 px-3.5 py-2.5 text-left transition hover:border-rose-300 hover:bg-rose-50"
                 >
                   <div>
                     <p className="text-xs font-bold text-rose-950">Morgan Chen — System Admin</p>
-                    <p className="text-[11px] text-rose-700">Full RBAC user management, Audit Logs &amp; DB Overview</p>
+                    <p className="text-[11px] text-rose-700">RBAC user management, Audit Logs &amp; DB Overview</p>
                   </div>
-                  <span className="rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-bold uppercase text-white">Admin</span>
+                  <span className="rounded-full bg-rose-600 px-2.5 py-0.5 text-[10px] font-bold uppercase text-white shadow-xs">
+                    Admin
+                  </span>
                 </button>
               </div>
             </div>
