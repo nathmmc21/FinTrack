@@ -11,6 +11,7 @@ const MIGRATION_FILES = [
   '004_functions_procedures.sql',
   '005_triggers.sql',
   '006_seed.sql',
+  '007_google_oauth.sql',
 ];
 
 export async function runMigrations(): Promise<void> {

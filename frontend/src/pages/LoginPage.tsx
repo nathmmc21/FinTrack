@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ShieldCheck,
@@ -11,11 +11,24 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { ApiError } from '../api/client';
+import { apiRequest, ApiError } from '../api/client';
 import { BrandLogo } from '../components/BrandLogo';
 
+declare global {
+  interface Window {
+    google?: {
+      accounts?: {
+        id?: {
+          initialize: (cfg: { client_id: string; callback: (res: { credential?: string }) => void }) => void;
+          renderButton: (el: HTMLElement, opts: Record<string, unknown>) => void;
+        };
+      };
+    };
+  }
+}
+
 export const LoginPage: React.FC = () => {
-  const { login, register } = useAuth();
+  const { login, loginWithGoogle, register } = useAuth();
   const navigate = useNavigate();
 
   const [mode, setMode] = useState<'login' | 'register'>('login');
@@ -24,6 +37,75 @@ export const LoginPage: React.FC = () => {
   const [fullName, setFullName] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  const [googleClientId, setGoogleClientId] = useState<string | null>(null);
+  const [showGoogleGuide, setShowGoogleGuide] = useState(false);
+  const googleBtnRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest<{ googleEnabled: boolean; googleClientId: string | null }>('/auth/providers')
+      .then((res) => {
+        if (active && res.googleEnabled && res.googleClientId) {
+          setGoogleClientId(res.googleClientId);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!googleClientId || !googleBtnRef.current) return;
+
+    const initButton = () => {
+      const gId = window.google?.accounts?.id;
+      if (!gId || !googleBtnRef.current) return;
+      gId.initialize({
+        client_id: googleClientId,
+        callback: async (response) => {
+          if (!response?.credential) return;
+          setError('');
+          setSubmitting(true);
+          try {
+            await loginWithGoogle(response.credential);
+            navigate('/');
+          } catch (err) {
+            setError(err instanceof ApiError ? err.message : 'Google sign-in failed');
+          } finally {
+            setSubmitting(false);
+          }
+        },
+      });
+      googleBtnRef.current.innerHTML = '';
+      gId.renderButton(googleBtnRef.current, {
+        theme: 'outline',
+        size: 'large',
+        width: 360,
+        shape: 'pill',
+        text: 'continue_with',
+      });
+    };
+
+    if (window.google?.accounts?.id) {
+      initButton();
+      return;
+    }
+
+    const existingScript = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
+    if (existingScript) {
+      existingScript.addEventListener('load', initButton);
+      return () => existingScript.removeEventListener('load', initButton);
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = initButton;
+    document.head.appendChild(script);
+  }, [googleClientId, loginWithGoogle, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -187,6 +269,48 @@ export const LoginPage: React.FC = () => {
                   ? 'Sign in to access your financial portfolio, budgets, and AI insights.'
                   : 'Start tracking accounts, budgets, and financial goals in seconds.'}
               </p>
+            </div>
+
+            {/* Google Sign-In Section */}
+            <div className="mb-5">
+              {googleClientId ? (
+                <div ref={googleBtnRef} className="flex min-h-[42px] w-full justify-center" />
+              ) : (
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setShowGoogleGuide((v) => !v)}
+                    className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-xs transition hover:bg-slate-50"
+                  >
+                    <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" aria-hidden="true">
+                      <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+                      <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.105-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.225 1.18-3.245 0-5.995-2.19-6.975-5.14H1.01v3.14C3.035 21.19 7.205 24 12 24Z" />
+                      <path fill="#FBBC05" d="M5.025 14.03a7.17 7.17 0 0 1 0-4.06V6.83H1.01a11.98 11.98 0 0 0 0 10.34l4.015-3.14Z" />
+                      <path fill="#EA4335" d="M12 4.75c1.795 0 3.405.62 4.675 1.835l3.505-3.505C18.075 1.19 15.295 0 12 0 7.205 0 3.035 2.81 1.01 6.83l4.015 3.14C6.005 6.94 8.755 4.75 12 4.75Z" />
+                    </svg>
+                    Continue with Google
+                  </button>
+                  {showGoogleGuide && (
+                    <div className="mt-2.5 rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 text-[11px] leading-relaxed text-indigo-950">
+                      <p className="font-bold">1-Step Google OAuth Activation</p>
+                      <p className="mt-1">
+                        Set <code className="rounded bg-white px-1 py-0.5 font-mono">GOOGLE_CLIENT_ID</code> in Render
+                        Environment Variables (or <code className="rounded bg-white px-1 py-0.5 font-mono">backend/.env</code>)
+                        with Authorized JS Origins:{' '}
+                        <code className="rounded bg-white px-1 py-0.5 font-mono">https://fintrack-2mz2.onrender.com</code>
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="relative my-4 flex items-center">
+                <div className="flex-grow border-t border-slate-200" />
+                <span className="mx-3 shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  or continue with email
+                </span>
+                <div className="flex-grow border-t border-slate-200" />
+              </div>
             </div>
 
             <div className="flex rounded-xl bg-slate-100 p-1">

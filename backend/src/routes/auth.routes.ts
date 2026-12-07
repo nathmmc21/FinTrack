@@ -27,6 +27,13 @@ const loginSchema = z.object({
   password: z.string().min(1),
 });
 
+const googleSchema = z.object({
+  credential: z.string().min(20),
+});
+
+router.get('/providers', authController.providers);
+router.post('/google', authLimiter, validate(googleSchema), authController.google);
+
 router.post('/register', authLimiter, validate(registerSchema), authController.register);
 router.post('/login', authLimiter, validate(loginSchema), authController.login);
 router.post('/refresh', authController.refresh);

@@ -6,6 +6,8 @@ export interface UserProfile {
   fullName: string;
   role: RoleName;
   baseCurrency: string;
+  avatarUrl?: string | null;
+  authProvider?: 'local' | 'google' | 'hybrid';
   isActive: boolean;
   lastLoginAt: string | null;
   createdAt: string;

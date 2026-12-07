@@ -140,9 +140,18 @@ export const AppShell: React.FC = () => {
       <div className="border-t border-white/[0.07] p-4">
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 backdrop-blur-sm">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/30 to-indigo-500/30 text-xs font-extrabold text-emerald-200 ring-1 ring-white/15">
-              {initials}
-            </div>
+            {user?.avatarUrl ? (
+              <img
+                src={user.avatarUrl}
+                alt={user.fullName}
+                referrerPolicy="no-referrer"
+                className="h-9 w-9 shrink-0 rounded-xl object-cover ring-1 ring-white/20"
+              />
+            ) : (
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/30 to-indigo-500/30 text-xs font-extrabold text-emerald-200 ring-1 ring-white/15">
+                {initials}
+              </div>
+            )}
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-1.5">
                 <p className="truncate text-xs font-bold text-white">{user?.fullName}</p>

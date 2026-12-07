@@ -53,6 +53,7 @@ export function createApp() {
 
   app.use(
     helmet({
+      crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
       strictTransportSecurity: {
         maxAge: 31536000,
         includeSubDomains: true,
@@ -60,13 +61,14 @@ export function createApp() {
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'self'"],
-          scriptSrc: ["'self'", "'wasm-unsafe-eval'", 'blob:', 'https://cdn.jsdelivr.net'],
+          scriptSrc: ["'self'", "'wasm-unsafe-eval'", 'blob:', 'https://cdn.jsdelivr.net', 'https://accounts.google.com'],
           workerSrc: ["'self'", 'blob:', 'https://cdn.jsdelivr.net'],
-          styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+          styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://accounts.google.com'],
           fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
-          imgSrc: ["'self'", 'data:', 'blob:'],
+          frameSrc: ["'self'", 'https://accounts.google.com'],
+          imgSrc: ["'self'", 'data:', 'blob:', 'https://lh3.googleusercontent.com'],
           mediaSrc: ["'self'", 'blob:'],
-          connectSrc: ["'self'", 'https:', 'http:', 'blob:', 'data:'],
+          connectSrc: ["'self'", 'https:', 'http:', 'blob:', 'data:', 'https://accounts.google.com'],
         },
       },
     })

@@ -6,7 +6,10 @@ export interface UserRow {
   role_id: number;
   role_name: RoleName;
   email: string;
-  password_hash: string;
+  password_hash: string | null;
+  google_sub: string | null;
+  auth_provider: 'local' | 'google' | 'hybrid';
+  avatar_url: string | null;
   full_name: string;
   base_currency: string;
   is_active: boolean;
@@ -26,7 +29,8 @@ export interface RefreshTokenRow {
 export const authRepository = {
   async findUserByEmail(email: string): Promise<UserRow | null> {
     const res = await db.query<UserRow>(
-      `SELECT u.user_id, u.role_id, r.role_name, u.email, u.password_hash, u.full_name, u.base_currency, u.is_active, u.last_login_at, u.created_at
+      `SELECT u.user_id, u.role_id, r.role_name, u.email, u.password_hash, u.google_sub, u.auth_provider, u.avatar_url,
+              u.full_name, u.base_currency, u.is_active, u.last_login_at, u.created_at
        FROM users u
        JOIN roles r ON r.role_id = u.role_id
        WHERE LOWER(u.email) = LOWER($1)`,
@@ -35,9 +39,22 @@ export const authRepository = {
     return res.rows[0] ?? null;
   },
 
+  async findUserByGoogleSub(googleSub: string): Promise<UserRow | null> {
+    const res = await db.query<UserRow>(
+      `SELECT u.user_id, u.role_id, r.role_name, u.email, u.password_hash, u.google_sub, u.auth_provider, u.avatar_url,
+              u.full_name, u.base_currency, u.is_active, u.last_login_at, u.created_at
+       FROM users u
+       JOIN roles r ON r.role_id = u.role_id
+       WHERE u.google_sub = $1`,
+      [googleSub]
+    );
+    return res.rows[0] ?? null;
+  },
+
   async findUserById(userId: string): Promise<UserRow | null> {
     const res = await db.query<UserRow>(
-      `SELECT u.user_id, u.role_id, r.role_name, u.email, u.password_hash, u.full_name, u.base_currency, u.is_active, u.last_login_at, u.created_at
+      `SELECT u.user_id, u.role_id, r.role_name, u.email, u.password_hash, u.google_sub, u.auth_provider, u.avatar_url,
+              u.full_name, u.base_currency, u.is_active, u.last_login_at, u.created_at
        FROM users u
        JOIN roles r ON r.role_id = u.role_id
        WHERE u.user_id = $1`,
@@ -69,6 +86,52 @@ export const authRepository = {
     const created = await this.findUserById(res.rows[0].user_id);
     if (!created) throw new Error('Failed to load newly created user');
     return created;
+  },
+
+  async createGoogleUser(params: {
+    email: string;
+    fullName: string;
+    googleSub: string;
+    avatarUrl?: string | null;
+  }): Promise<UserRow> {
+    const roleId = await this.getRoleId('user');
+    const res = await db.query<{ user_id: string }>(
+      `INSERT INTO users (role_id, email, password_hash, google_sub, auth_provider, avatar_url, full_name, base_currency)
+       VALUES ($1, LOWER($2), NULL, $3, 'google', $4, $5, 'USD')
+       RETURNING user_id`,
+      [roleId, params.email, params.googleSub, params.avatarUrl ?? null, params.fullName]
+    );
+    const userId = res.rows[0].user_id;
+
+    // Create a starter checking account for new Google users so portfolio & receipt scanner work immediately
+    const checkingType = await db.query<{ account_type_id: number }>(
+      "SELECT account_type_id FROM account_types WHERE type_code = 'checking' LIMIT 1"
+    );
+    if (checkingType.rows.length > 0) {
+      await db.query(
+        `INSERT INTO accounts (user_id, account_type_id, account_name, current_balance)
+         VALUES ($1, $2, 'Main Checking', 0.00)`,
+        [userId, checkingType.rows[0].account_type_id]
+      );
+    }
+
+    const created = await this.findUserById(userId);
+    if (!created) throw new Error('Failed to load newly created Google user');
+    return created;
+  },
+
+  async linkGoogleAccount(userId: string, googleSub: string, avatarUrl?: string | null): Promise<UserRow> {
+    await db.query(
+      `UPDATE users
+       SET google_sub = $2,
+           avatar_url = COALESCE($3, avatar_url),
+           auth_provider = CASE WHEN password_hash IS NOT NULL THEN 'hybrid' ELSE 'google' END
+       WHERE user_id = $1`,
+      [userId, googleSub, avatarUrl ?? null]
+    );
+    const updated = await this.findUserById(userId);
+    if (!updated) throw new Error('Failed to load linked user');
+    return updated;
   },
 
   async updateLastLogin(userId: string): Promise<void> {

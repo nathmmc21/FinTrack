@@ -13,6 +13,8 @@ router.get('/', (_req: Request, res: Response) => {
     servers: [{ url: '/api' }],
     paths: {
       '/health': { get: { summary: 'Health & database connectivity check' } },
+      '/auth/providers': { get: { summary: 'Check configured OAuth identity providers (Google Client ID)' } },
+      '/auth/google': { post: { summary: 'Verify Google ID token and sign in or auto-provision user' } },
       '/auth/register': { post: { summary: 'Register a new user account' } },
       '/auth/login': { post: { summary: 'Authenticate and receive JWT + HttpOnly refresh cookie' } },
       '/auth/refresh': { post: { summary: 'Rotate refresh token and issue new access token' } },

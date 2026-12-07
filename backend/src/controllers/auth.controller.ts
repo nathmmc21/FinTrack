@@ -91,4 +91,28 @@ export const authController = {
       next(err);
     }
   },
+
+  providers(_req: Request, res: Response) {
+    res.json({
+      googleEnabled: Boolean(env.GOOGLE_CLIENT_ID),
+      googleClientId: env.GOOGLE_CLIENT_ID || null,
+    });
+  },
+
+  async google(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await authService.loginWithGoogle({
+        credential: req.body.credential,
+        userAgent: req.headers['user-agent'],
+        ipAddress: req.ip,
+      });
+      setRefreshCookie(req, res, result.refreshToken);
+      res.json({
+        user: result.user,
+        accessToken: result.accessToken,
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
 };

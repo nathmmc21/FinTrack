@@ -1,11 +1,13 @@
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt, { SignOptions } from 'jsonwebtoken';
+import { OAuth2Client } from 'google-auth-library';
 import { env } from '../config/env';
 import { authRepository, UserRow } from '../repositories/auth.repository';
-import { Errors } from '../utils/errors';
+import { AppError, Errors } from '../utils/errors';
 
 const BCRYPT_ROUNDS = 12;
+const googleClient = new OAuth2Client();
 
 function sha256(value: string): string {
   return crypto.createHash('sha256').update(value).digest('hex');
@@ -31,6 +33,8 @@ function sanitizeUser(user: UserRow) {
     fullName: user.full_name,
     role: user.role_name,
     baseCurrency: user.base_currency,
+    avatarUrl: user.avatar_url,
+    authProvider: user.auth_provider,
     isActive: user.is_active,
     lastLoginAt: user.last_login_at,
     createdAt: user.created_at,
@@ -82,10 +86,65 @@ export const authService = {
     if (!user.is_active) {
       throw Errors.forbidden('This account has been deactivated. Contact an administrator.');
     }
+    if (!user.password_hash) {
+      throw Errors.unauthorized('This account uses Google Sign-In. Please click Continue with Google.');
+    }
 
     const valid = await bcrypt.compare(input.password, user.password_hash);
     if (!valid) {
       throw Errors.unauthorized('Invalid email or password');
+    }
+
+    const tokens = await this.issueTokenPair(user, input.userAgent, input.ipAddress);
+    await authRepository.updateLastLogin(user.user_id);
+
+    return {
+      user: sanitizeUser(user),
+      ...tokens,
+    };
+  },
+
+  async loginWithGoogle(input: { credential: string; userAgent?: string; ipAddress?: string }) {
+    if (!env.GOOGLE_CLIENT_ID) {
+      throw new AppError(
+        503,
+        'GOOGLE_AUTH_NOT_CONFIGURED',
+        'Google Sign-In is not configured on this server yet. Set GOOGLE_CLIENT_ID in environment variables.'
+      );
+    }
+
+    let payload;
+    try {
+      const ticket = await googleClient.verifyIdToken({
+        idToken: input.credential,
+        audience: env.GOOGLE_CLIENT_ID,
+      });
+      payload = ticket.getPayload();
+    } catch {
+      throw Errors.unauthorized('Invalid or expired Google credential');
+    }
+
+    if (!payload?.sub || !payload.email || !payload.email_verified) {
+      throw Errors.unauthorized('Google account email could not be verified');
+    }
+
+    let user = await authRepository.findUserByGoogleSub(payload.sub);
+    if (!user) {
+      const existingByEmail = await authRepository.findUserByEmail(payload.email);
+      if (existingByEmail) {
+        user = await authRepository.linkGoogleAccount(existingByEmail.user_id, payload.sub, payload.picture);
+      } else {
+        user = await authRepository.createGoogleUser({
+          email: payload.email,
+          fullName: payload.name || payload.email.split('@')[0],
+          googleSub: payload.sub,
+          avatarUrl: payload.picture,
+        });
+      }
+    }
+
+    if (!user.is_active) {
+      throw Errors.forbidden('This account has been deactivated. Contact an administrator.');
     }
 
     const tokens = await this.issueTokenPair(user, input.userAgent, input.ipAddress);

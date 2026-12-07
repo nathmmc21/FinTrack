@@ -314,6 +314,29 @@ async function runVerification() {
     assert.ok(parsedReceipt.lineItems.length >= 3, 'Expected extracted line items');
     console.log('✓ 12. AI receipt parser (merchant, total, date, line items & category) verified');
 
+    // 13. Google OAuth schema & endpoints
+    const providersRes = await fetch(`${baseUrl}/auth/providers`);
+    assert.strictEqual(providersRes.status, 200, '/auth/providers should return 200');
+    const providersJson = await providersRes.json();
+    assert.strictEqual(typeof providersJson.googleEnabled, 'boolean');
+
+    const googleInvalidRes = await fetch(`${baseUrl}/auth/google`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential: 'invalid-google-id-token-payload-1234567890' }),
+    });
+    assert.ok(
+      googleInvalidRes.status === 401 || googleInvalidRes.status === 503,
+      `Expected 401 or 503 on invalid/unconfigured Google auth, got ${googleInvalidRes.status}`
+    );
+
+    const colsRes = await db.query<{ column_name: string }>(
+      `SELECT column_name FROM information_schema.columns
+       WHERE table_name = 'users' AND column_name IN ('google_sub', 'auth_provider', 'avatar_url')`
+    );
+    assert.strictEqual(colsRes.rows.length, 3, 'users table must contain google_sub, auth_provider, and avatar_url');
+    console.log('✓ 13. Google OAuth schema, /auth/providers, and /auth/google guard verified');
+
     console.log('\nALL FINTRACK VERIFICATION CHECKS PASSED!');
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));
