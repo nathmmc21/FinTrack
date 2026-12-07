@@ -24,8 +24,9 @@ type AuthView = 'login' | 'register' | 'forgot';
 interface CodeDeliveryResponse {
   ok: boolean;
   expiresInMinutes: number;
-  deliveredVia: 'smtp' | 'preview';
+  deliveredVia: 'webhook' | 'brevo' | 'resend' | 'smtp' | 'preview';
   previewCode?: string;
+  fallbackReason?: string;
 }
 
 export const LoginPage: React.FC = () => {
@@ -44,7 +45,11 @@ export const LoginPage: React.FC = () => {
   const [code, setCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [codeInfo, setCodeInfo] = useState<{ deliveredVia: 'smtp' | 'preview'; previewCode?: string } | null>(null);
+  const [codeInfo, setCodeInfo] = useState<{
+    deliveredVia: 'webhook' | 'brevo' | 'resend' | 'smtp' | 'preview';
+    previewCode?: string;
+    fallbackReason?: string;
+  } | null>(null);
 
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -160,7 +165,11 @@ export const LoginPage: React.FC = () => {
         method: 'POST',
         body: JSON.stringify({ email, fullName }),
       });
-      setCodeInfo({ deliveredVia: res.deliveredVia, previewCode: res.previewCode });
+      setCodeInfo({
+        deliveredVia: res.deliveredVia,
+        previewCode: res.previewCode,
+        fallbackReason: res.fallbackReason,
+      });
       setStep('verify');
       setCode('');
     } catch (err) {
@@ -194,7 +203,11 @@ export const LoginPage: React.FC = () => {
         method: 'POST',
         body: JSON.stringify({ email }),
       });
-      setCodeInfo({ deliveredVia: res.deliveredVia, previewCode: res.previewCode });
+      setCodeInfo({
+        deliveredVia: res.deliveredVia,
+        previewCode: res.previewCode,
+        fallbackReason: res.fallbackReason,
+      });
       setStep('verify');
       setCode('');
     } catch (err) {
@@ -474,11 +487,18 @@ export const LoginPage: React.FC = () => {
             <form onSubmit={handleVerifyAndRegister} className="space-y-4">
               {codeInfo?.previewCode && (
                 <div className="rounded-lg border border-[#D8E7DD] bg-[#EAF4EE] px-3 py-2.5 text-xs text-[#14532D]">
-                  <p className="font-semibold">Email preview mode (no SMTP configured)</p>
+                  <p className="font-semibold">
+                    {codeInfo.fallbackReason
+                      ? 'Email fallback mode'
+                      : 'Email preview mode (no email provider configured)'}
+                  </p>
                   <p className="mt-0.5">
                     Your verification code is{' '}
                     <span className="font-mono-num font-bold tracking-wider">{codeInfo.previewCode}</span>
                   </p>
+                  {codeInfo.fallbackReason && (
+                    <p className="mt-1 text-[11px] opacity-85">{codeInfo.fallbackReason}</p>
+                  )}
                 </div>
               )}
 
@@ -583,11 +603,18 @@ export const LoginPage: React.FC = () => {
             <form onSubmit={handleConfirmPasswordReset} className="space-y-4">
               {codeInfo?.previewCode ? (
                 <div className="rounded-lg border border-[#D8E7DD] bg-[#EAF4EE] px-3 py-2.5 text-xs text-[#14532D]">
-                  <p className="font-semibold">Email preview mode (no SMTP configured)</p>
+                  <p className="font-semibold">
+                    {codeInfo.fallbackReason
+                      ? 'Email fallback mode'
+                      : 'Email preview mode (no email provider configured)'}
+                  </p>
                   <p className="mt-0.5">
                     Your reset code is{' '}
                     <span className="font-mono-num font-bold tracking-wider">{codeInfo.previewCode}</span>
                   </p>
+                  {codeInfo.fallbackReason && (
+                    <p className="mt-1 text-[11px] opacity-85">{codeInfo.fallbackReason}</p>
+                  )}
                 </div>
               ) : (
                 <p className="rounded-lg border border-[#E6E4DD] bg-[#FAF9F6] px-3 py-2 text-xs text-[#57534E]">
