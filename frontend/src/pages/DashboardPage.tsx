@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { Budget, FinancialGoal, Transaction, AIInsight } from '../types';
 import { formatCurrency, formatDate, formatMonthLabel, formatShortCurrency } from '../utils/format';
 
@@ -47,6 +48,7 @@ function getTimeGreeting(): string {
 
 export const DashboardPage: React.FC = () => {
   const { user } = useAuth();
+  const { isDark } = useTheme();
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -215,34 +217,36 @@ export const DashboardPage: React.FC = () => {
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={chartSeries} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E6E4DD" vertical={false} />
-                <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#6B6963' }} axisLine={false} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#2D2D29' : '#E6E4DD'} vertical={false} />
+                <XAxis dataKey="label" tick={{ fontSize: 11, fill: isDark ? '#96948D' : '#6B6963' }} axisLine={false} tickLine={false} />
                 <YAxis
                   tickFormatter={(v) => formatShortCurrency(v)}
-                  tick={{ fontSize: 11, fill: '#6B6963' }}
+                  tick={{ fontSize: 11, fill: isDark ? '#96948D' : '#6B6963' }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <Tooltip
                   formatter={(value: any) => (value != null ? formatCurrency(value) : '—')}
                   contentStyle={{
+                    backgroundColor: isDark ? '#1B1B19' : '#FFFFFF',
                     borderRadius: '8px',
-                    borderColor: '#E6E4DD',
+                    borderColor: isDark ? '#32322E' : '#E6E4DD',
+                    color: isDark ? '#F4F3EF' : '#18181B',
                     fontSize: '12px',
-                    boxShadow: '0 4px 12px rgba(24, 24, 27, 0.08)',
+                    boxShadow: '0 4px 12px rgba(24, 24, 27, 0.12)',
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
-                <Bar dataKey="income" name="Income" fill="#15803D" radius={[4, 4, 0, 0]} maxBarSize={24} />
-                <Bar dataKey="expense" name="Actual spending" fill="#27272A" radius={[4, 4, 0, 0]} maxBarSize={24} />
+                <Bar dataKey="income" name="Income" fill={isDark ? '#22C55E' : '#15803D'} radius={[4, 4, 0, 0]} maxBarSize={24} />
+                <Bar dataKey="expense" name="Actual spending" fill={isDark ? '#D6D3CD' : '#27272A'} radius={[4, 4, 0, 0]} maxBarSize={24} />
                 <Line
                   type="monotone"
                   dataKey="forecast"
                   name="Projected spending"
-                  stroke="#B45309"
+                  stroke={isDark ? '#F59E0B' : '#B45309'}
                   strokeWidth={2.5}
                   strokeDasharray="5 4"
-                  dot={{ r: 4, fill: '#B45309', strokeWidth: 2, stroke: '#fff' }}
+                  dot={{ r: 4, fill: isDark ? '#F59E0B' : '#B45309', strokeWidth: 2, stroke: isDark ? '#1B1B19' : '#FFFFFF' }}
                 />
               </ComposedChart>
             </ResponsiveContainer>

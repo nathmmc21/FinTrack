@@ -23,6 +23,7 @@ import {
   Minus,
 } from 'lucide-react';
 import { apiRequest } from '../api/client';
+import { useTheme } from '../context/ThemeContext';
 import { AIForecastRow, AIInsight, SubscriptionItem } from '../types';
 import { formatCurrency, formatDate, formatMonthLabel, formatShortCurrency } from '../utils/format';
 
@@ -44,6 +45,7 @@ interface ForecastResponse {
 }
 
 export const AIInsightsPage: React.FC = () => {
+  const { isDark } = useTheme();
   const [forecastData, setForecastData] = useState<ForecastResponse | null>(null);
   const [insights, setInsights] = useState<AIInsight[]>([]);
   const [subscriptions, setSubscriptions] = useState<SubscriptionItem[]>([]);
@@ -214,27 +216,33 @@ export const AIInsightsPage: React.FC = () => {
         <div className="h-72 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={chartData} margin={{ top: 10, right: 15, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E6E4DD" vertical={false} />
-              <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#6B6963' }} axisLine={false} tickLine={false} />
-              <YAxis tickFormatter={(v) => formatShortCurrency(v)} tick={{ fontSize: 11, fill: '#6B6963' }} axisLine={false} tickLine={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#2D2D29' : '#E6E4DD'} vertical={false} />
+              <XAxis dataKey="month" tick={{ fontSize: 11, fill: isDark ? '#96948D' : '#6B6963' }} axisLine={false} tickLine={false} />
+              <YAxis tickFormatter={(v) => formatShortCurrency(v)} tick={{ fontSize: 11, fill: isDark ? '#96948D' : '#6B6963' }} axisLine={false} tickLine={false} />
               <Tooltip
                 formatter={(value: any, name: string) => {
                   if (Array.isArray(value)) return [`${formatCurrency(value[0])} – ${formatCurrency(value[1])}`, name];
                   return [value != null ? formatCurrency(value) : '—', name];
                 }}
-                contentStyle={{ borderRadius: '8px', borderColor: '#E6E4DD', fontSize: '12px' }}
+                contentStyle={{
+                  backgroundColor: isDark ? '#1B1B19' : '#FFFFFF',
+                  borderRadius: '8px',
+                  borderColor: isDark ? '#32322E' : '#E6E4DD',
+                  color: isDark ? '#F4F3EF' : '#18181B',
+                  fontSize: '12px',
+                }}
               />
               <Legend wrapperStyle={{ fontSize: '12px' }} />
-              <Area type="monotone" dataKey="range" name="Expected Range" fill="#EAF4EE" stroke="none" />
-              <Line type="monotone" dataKey="actual" name="Actual spending" stroke="#15803D" strokeWidth={2.5} dot={{ r: 4 }} />
+              <Area type="monotone" dataKey="range" name="Expected Range" fill={isDark ? 'rgba(34,197,94,0.16)' : '#EAF4EE'} stroke="none" />
+              <Line type="monotone" dataKey="actual" name="Actual spending" stroke={isDark ? '#22C55E' : '#15803D'} strokeWidth={2.5} dot={{ r: 4 }} />
               <Line
                 type="monotone"
                 dataKey="predicted"
                 name="Projected spending"
-                stroke="#B45309"
+                stroke={isDark ? '#F59E0B' : '#B45309'}
                 strokeWidth={2.5}
                 strokeDasharray="5 4"
-                dot={{ r: 4, fill: '#B45309' }}
+                dot={{ r: 4, fill: isDark ? '#F59E0B' : '#B45309' }}
               />
             </ComposedChart>
           </ResponsiveContainer>

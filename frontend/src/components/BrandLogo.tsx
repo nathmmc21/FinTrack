@@ -39,7 +39,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       {variant === 'full' && (
         <span
           className={`font-bold tracking-tight ${dims.text} ${
-            theme === 'dark' ? 'text-[#FAF9F6]' : 'text-[#18181B]'
+            theme === 'dark' ? 'text-[#FAF9F6]' : 'text-[#18181B] dark:text-[#FAF9F6]'
           }`}
         >
           FinTrack

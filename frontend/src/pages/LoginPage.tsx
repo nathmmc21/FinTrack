@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, ChevronUp, Moon, Sun } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { apiRequest, ApiError } from '../api/client';
 import { BrandLogo } from '../components/BrandLogo';
 
@@ -29,6 +30,7 @@ interface CodeDeliveryResponse {
 
 export const LoginPage: React.FC = () => {
   const { login, loginWithGoogle, register } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const [view, setView] = useState<AuthView>('login');
@@ -91,7 +93,7 @@ export const LoginPage: React.FC = () => {
       });
       googleBtnRef.current.innerHTML = '';
       gId.renderButton(googleBtnRef.current, {
-        theme: 'outline',
+        theme: isDark ? 'filled_black' : 'outline',
         size: 'large',
         width: 340,
         shape: 'rectangular',
@@ -116,7 +118,7 @@ export const LoginPage: React.FC = () => {
     script.defer = true;
     script.onload = initButton;
     document.head.appendChild(script);
-  }, [view, googleClientId, loginWithGoogle, navigate]);
+  }, [view, googleClientId, isDark, loginWithGoogle, navigate]);
 
   const switchView = (nextView: AuthView) => {
     setView(nextView);
@@ -272,7 +274,16 @@ export const LoginPage: React.FC = () => {
           : `Enter the 6-digit reset code sent to ${email}.`;
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F7F7F5] px-4 py-12">
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-[#F7F7F5] px-4 py-12 dark:bg-[#111110]">
+      <button
+        type="button"
+        onClick={toggleTheme}
+        aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+        className="fixed right-4 top-4 inline-flex items-center gap-1.5 rounded-lg border border-[#DCD9D0] bg-white px-3 py-1.5 text-xs font-medium text-[#18181B] shadow-xs transition hover:bg-[#FAF9F6] dark:border-[#32322E] dark:bg-[#1B1B19] dark:text-[#F4F3EF] dark:hover:bg-[#252522]"
+      >
+        {isDark ? <Sun className="h-3.5 w-3.5 text-amber-400" /> : <Moon className="h-3.5 w-3.5 text-[#57534E]" />}
+        <span>{isDark ? 'Light mode' : 'Dark mode'}</span>
+      </button>
       <div className="ft-animate-in w-full max-w-[400px] space-y-6">
         <div className="flex flex-col items-center text-center">
           <BrandLogo theme="light" size="md" />

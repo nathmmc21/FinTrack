@@ -1,15 +1,35 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   body {
     font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background-color: #F7F7F5;
     color: #18181B;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .dark body {
+    background-color: #111110;
+    color: #F4F3EF;
   }
 
   .font-mono-num {
     font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-variant-numeric: tabular-nums;
+  }
+
+  .dark input:not([type="checkbox"]):not([type="radio"]),
+  .dark select,
+  .dark textarea {
+    background-color: #141413;
+    border-color: #32322E;
+    color: #F4F3EF;
+  }
+
+  .dark input::placeholder,
+  .dark textarea::placeholder {
+    color: #7C7A74;
   }
 }
 
@@ -19,11 +39,21 @@
     border: 1px solid #E6E4DD;
     border-radius: 0.75rem;
     box-shadow: 0 1px 2px rgba(24, 24, 27, 0.03);
-    transition: border-color 150ms ease, box-shadow 150ms ease;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
   }
 
   .ft-card:hover {
     border-color: #D6D3C9;
+  }
+
+  .dark .ft-card {
+    background-color: #1B1B19;
+    border-color: #2D2D29;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  }
+
+  .dark .ft-card:hover {
+    border-color: #3D3D38;
   }
 
   .ft-charcoal {
@@ -33,9 +63,99 @@
     color: #FAF9F6;
   }
 
+  .dark .ft-charcoal {
+    background-color: #22221F;
+    border-color: #383833;
+  }
+
   .ft-animate-in {
     animation: ftFadeUp 180ms ease-out both;
   }
+}
+
+/* Warm editorial dark-mode harmonization for light-authored surface & ink utilities */
+.dark [class~="bg-white"]:not([class*="dark:bg-"]) {
+  background-color: #1B1B19;
+}
+.dark [class~="bg-slate-50"]:not([class*="dark:bg-"]),
+.dark [class~="bg-[#FAF9F6]"]:not([class*="dark:bg-"]),
+.dark [class~="bg-[#F7F7F5]"]:not([class*="dark:bg-"]) {
+  background-color: #161614;
+}
+.dark [class~="bg-slate-100"]:not([class*="dark:bg-"]),
+.dark [class~="bg-[#F1F0EC]"]:not([class*="dark:bg-"]),
+.dark [class~="bg-[#ECEAE3]"]:not([class*="dark:bg-"]) {
+  background-color: #252522;
+}
+.dark [class~="bg-slate-200"]:not([class*="dark:bg-"]) {
+  background-color: #2C2C28;
+}
+
+.dark [class~="bg-[#18181B]"]:not([class*="dark:bg-"]),
+.dark [class~="bg-slate-900"]:not([class*="dark:bg-"]) {
+  background-color: #F4F3EF;
+  color: #141413;
+}
+.dark [class~="bg-[#18181B]"]:not([class*="dark:bg-"]):hover,
+.dark [class~="bg-slate-900"]:not([class*="dark:bg-"]):hover {
+  background-color: #E5E3DC;
+}
+
+.dark [class~="text-[#18181B]"]:not([class*="dark:text-"]),
+.dark [class~="text-slate-900"]:not([class*="dark:text-"]),
+.dark [class~="text-slate-800"]:not([class*="dark:text-"]) {
+  color: #F4F3EF;
+}
+.dark [class~="text-[#57534E]"]:not([class*="dark:text-"]),
+.dark [class~="text-slate-700"]:not([class*="dark:text-"]),
+.dark [class~="text-slate-600"]:not([class*="dark:text-"]) {
+  color: #C7C5BE;
+}
+.dark [class~="text-[#6B6963]"]:not([class*="dark:text-"]),
+.dark [class~="text-[#8A877F]"]:not([class*="dark:text-"]),
+.dark [class~="text-slate-500"]:not([class*="dark:text-"]),
+.dark [class~="text-slate-400"]:not([class*="dark:text-"]) {
+  color: #96948D;
+}
+
+.dark [class~="text-[#14532D]"]:not([class*="dark:text-"]),
+.dark [class~="text-[#15803D]"]:not([class*="dark:text-"]),
+.dark [class~="text-emerald-600"]:not([class*="dark:text-"]),
+.dark [class~="text-emerald-700"]:not([class*="dark:text-"]),
+.dark [class~="text-indigo-600"]:not([class*="dark:text-"]) {
+  color: #4ADE80;
+}
+
+.dark [class~="border-[#E6E4DD]"]:not([class*="dark:border-"]),
+.dark [class~="border-[#E5E3DC]"]:not([class*="dark:border-"]),
+.dark [class~="border-[#ECEAE3]"]:not([class*="dark:border-"]),
+.dark [class~="border-[#DCD9D0]"]:not([class*="dark:border-"]),
+.dark [class~="border-slate-200"]:not([class*="dark:border-"]),
+.dark [class~="border-slate-100"]:not([class*="dark:border-"]) {
+  border-color: #2D2D29;
+}
+
+.dark [class~="divide-[#ECEAE3]"] > :not(:last-child),
+.dark [class~="divide-slate-100"] > :not(:last-child) {
+  border-color: #2A2A27;
+}
+
+.dark [class~="bg-[#EAF4EE]"]:not([class*="dark:bg-"]),
+.dark [class~="bg-emerald-50"]:not([class*="dark:bg-"]) {
+  background-color: rgba(21, 128, 61, 0.16);
+  border-color: rgba(74, 222, 128, 0.25);
+}
+
+.dark [class~="bg-indigo-50"]:not([class*="dark:bg-"]) {
+  background-color: rgba(79, 70, 229, 0.16);
+}
+
+.dark [class~="bg-rose-50"]:not([class*="dark:bg-"]) {
+  background-color: rgba(190, 18, 60, 0.16);
+}
+
+.dark [class~="bg-amber-50"]:not([class*="dark:bg-"]) {
+  background-color: rgba(180, 83, 9, 0.16);
 }
 
 @keyframes ftFadeUp {

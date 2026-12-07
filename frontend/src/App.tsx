@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { AppShell } from './components/AppShell';
 import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -16,7 +17,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
   const { user, loading } = useAuth();
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm font-semibold text-slate-500">
+      <div className="flex min-h-screen items-center justify-center bg-[#F7F7F5] text-sm font-medium text-[#6B6963] dark:bg-[#111110] dark:text-[#A19F99]">
         Loading FinTrack session...
       </div>
     );
@@ -35,38 +36,40 @@ const RoleRoute: React.FC<{ roles: string[]; children: React.ReactNode }> = ({ r
 
 export function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route
-            path="/"
-            element={
-              <ProtectedRoute>
-                <AppShell />
-              </ProtectedRoute>
-            }
-          >
-            <Route index element={<DashboardPage />} />
-            <Route path="accounts" element={<AccountsPage />} />
-            <Route path="transactions" element={<TransactionsPage />} />
-            <Route path="budgets" element={<BudgetsPage />} />
-            <Route path="goals" element={<GoalsPage />} />
-            <Route path="ai-insights" element={<AIInsightsPage />} />
-            <Route path="scanner" element={<ScannerPage />} />
+    <ThemeProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
             <Route
-              path="admin"
+              path="/"
               element={
-                <RoleRoute roles={['admin', 'analyst']}>
-                  <AdminPage />
-                </RoleRoute>
+                <ProtectedRoute>
+                  <AppShell />
+                </ProtectedRoute>
               }
-            />
-          </Route>
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </BrowserRouter>
-    </AuthProvider>
+            >
+              <Route index element={<DashboardPage />} />
+              <Route path="accounts" element={<AccountsPage />} />
+              <Route path="transactions" element={<TransactionsPage />} />
+              <Route path="budgets" element={<BudgetsPage />} />
+              <Route path="goals" element={<GoalsPage />} />
+              <Route path="ai-insights" element={<AIInsightsPage />} />
+              <Route path="scanner" element={<ScannerPage />} />
+              <Route
+                path="admin"
+                element={
+                  <RoleRoute roles={['admin', 'analyst']}>
+                    <AdminPage />
+                  </RoleRoute>
+                }
+              />
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 

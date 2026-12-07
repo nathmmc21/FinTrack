@@ -13,8 +13,11 @@ import {
   X,
   Plus,
   ScanLine,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { BrandLogo } from './BrandLogo';
 
 const PAGE_TITLES: Record<string, string> = {
@@ -30,6 +33,7 @@ const PAGE_TITLES: Record<string, string> = {
 
 export const AppShell: React.FC = () => {
   const { user, logout } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -82,14 +86,14 @@ export const AppShell: React.FC = () => {
         className={({ isActive }) =>
           `flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${
             isActive
-              ? 'border border-[#E5E3DC] bg-white text-[#18181B] shadow-[0_1px_2px_rgba(24,24,27,0.04)]'
-              : 'border border-transparent text-[#57534E] hover:bg-[#E8E6DF]/60 hover:text-[#18181B]'
+              ? 'border border-[#E5E3DC] bg-white text-[#18181B] shadow-[0_1px_2px_rgba(24,24,27,0.04)] dark:border-[#34342F] dark:bg-[#242421] dark:text-[#FAF9F6]'
+              : 'border border-transparent text-[#57534E] hover:bg-[#E8E6DF]/60 hover:text-[#18181B] dark:text-[#A19F99] dark:hover:bg-[#242421]/70 dark:hover:text-[#F4F3EF]'
           }`
         }
       >
         {({ isActive }) => (
           <>
-            <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-[#14532D]' : 'text-[#78756E]'}`} />
+            <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-[#14532D] dark:text-emerald-400' : 'text-[#78756E] dark:text-[#8A877F]'}`} />
             <span className="truncate">{item.label}</span>
           </>
         )}
@@ -98,7 +102,7 @@ export const AppShell: React.FC = () => {
   };
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between border-r border-[#E5E3DC] bg-[#F1F0EC]">
+    <div className="flex h-full flex-col justify-between border-r border-[#E5E3DC] bg-[#F1F0EC] dark:border-[#2A2A27] dark:bg-[#171715]">
       <div>
         <div className="flex items-center justify-between px-5 py-5">
           <BrandLogo theme="light" size="sm" />
@@ -163,7 +167,7 @@ export const AppShell: React.FC = () => {
   );
 
   return (
-    <div className="flex min-h-screen bg-[#F7F7F5]">
+    <div className="flex min-h-screen bg-[#F7F7F5] dark:bg-[#111110]">
       {/* Desktop Sidebar */}
       <aside className="hidden w-60 shrink-0 lg:block">
         <div className="sticky top-0 h-screen">{sidebarContent}</div>
@@ -179,7 +183,7 @@ export const AppShell: React.FC = () => {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#E6E4DD] bg-[#F7F7F5]/90 px-4 py-3 backdrop-blur-sm sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#E6E4DD] bg-[#F7F7F5]/90 px-4 py-3 backdrop-blur-sm dark:border-[#2A2A27] dark:bg-[#111110]/90 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -196,6 +200,16 @@ export const AppShell: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCD9D0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#18181B] transition hover:bg-[#FAF9F6] dark:border-[#32322E] dark:bg-[#1B1B19] dark:text-[#F4F3EF] dark:hover:bg-[#252522]"
+            >
+              {isDark ? <Sun className="h-3.5 w-3.5 text-amber-400" /> : <Moon className="h-3.5 w-3.5 text-[#57534E]" />}
+              <span className="hidden md:inline">{isDark ? 'Light' : 'Dark'}</span>
+            </button>
             <Link
               to="/scanner"
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCD9D0] bg-white px-3 py-1.5 text-xs font-medium text-[#18181B] transition hover:bg-[#FAF9F6]"
