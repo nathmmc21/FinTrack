@@ -174,19 +174,19 @@ export const AIInsightsPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">AI Insights &amp; Spending Forecaster</h1>
-          <p className="text-sm text-slate-500">
-            SQL <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">REGR_SLOPE</code> + Holt exponential smoothing, anomaly detection, and live transaction classifier
+          <h1 className="text-2xl font-bold tracking-tight text-[#18181B]">Forecasts &amp; Insights</h1>
+          <p className="text-sm text-[#6B6963]">
+            Three-month spending projections, recurring charges, and automatic transaction categorization
           </p>
         </div>
         <button
           type="button"
           onClick={handleRerunForecast}
           disabled={running}
-          className="inline-flex items-center gap-2 self-start rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
+          className="inline-flex items-center gap-2 self-start rounded-lg bg-[#18181B] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#27272A] disabled:opacity-60"
         >
           <RefreshCw className={`h-4 w-4 ${running ? 'animate-spin' : ''}`} />
-          {running ? 'Running AI Pipeline...' : 'Re-run AI Forecast'}
+          {running ? 'Updating forecast...' : 'Update forecast'}
         </button>
       </div>
 
@@ -214,27 +214,27 @@ export const AIInsightsPage: React.FC = () => {
         <div className="h-72 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={chartData} margin={{ top: 10, right: 15, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-              <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
-              <YAxis tickFormatter={(v) => formatShortCurrency(v)} tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#E6E4DD" vertical={false} />
+              <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#6B6963' }} axisLine={false} tickLine={false} />
+              <YAxis tickFormatter={(v) => formatShortCurrency(v)} tick={{ fontSize: 11, fill: '#6B6963' }} axisLine={false} tickLine={false} />
               <Tooltip
                 formatter={(value: any, name: string) => {
                   if (Array.isArray(value)) return [`${formatCurrency(value[0])} – ${formatCurrency(value[1])}`, name];
                   return [value != null ? formatCurrency(value) : '—', name];
                 }}
-                contentStyle={{ borderRadius: '12px', borderColor: '#E2E8F0', fontSize: '12px' }}
+                contentStyle={{ borderRadius: '8px', borderColor: '#E6E4DD', fontSize: '12px' }}
               />
               <Legend wrapperStyle={{ fontSize: '12px' }} />
-              <Area type="monotone" dataKey="range" name="90% Confidence Band" fill="#E0E7FF" stroke="none" />
-              <Line type="monotone" dataKey="actual" name="Historical Spend" stroke="#059669" strokeWidth={3} dot={{ r: 4 }} />
+              <Area type="monotone" dataKey="range" name="Expected Range" fill="#EAF4EE" stroke="none" />
+              <Line type="monotone" dataKey="actual" name="Actual spending" stroke="#15803D" strokeWidth={2.5} dot={{ r: 4 }} />
               <Line
                 type="monotone"
                 dataKey="predicted"
-                name="AI Predicted Spend"
-                stroke="#4F46E5"
-                strokeWidth={3}
-                strokeDasharray="6 4"
-                dot={{ r: 5, fill: '#4F46E5' }}
+                name="Projected spending"
+                stroke="#B45309"
+                strokeWidth={2.5}
+                strokeDasharray="5 4"
+                dot={{ r: 4, fill: '#B45309' }}
               />
             </ComposedChart>
           </ResponsiveContainer>
@@ -271,8 +271,8 @@ export const AIInsightsPage: React.FC = () => {
             <Sparkles className="h-4 w-4 text-indigo-600" />
             <h2 className="text-base font-bold text-slate-900">AI Raw Transaction Classifier Sandbox</h2>
           </div>
-          <p className="mt-1 text-xs text-slate-500">
-            Test how FinTrack normalizes raw bank strings and blends PostgreSQL rules + Naive Bayes probabilities.
+          <p className="mt-1 text-xs text-[#6B6963]">
+            Test how FinTrack cleans messy bank descriptions and assigns a spending category automatically.
           </p>
           <form onSubmit={handleTestCategorize} className="mt-4 space-y-3">
             <div>
@@ -299,7 +299,7 @@ export const AIInsightsPage: React.FC = () => {
               <div className="flex flex-1 items-end">
                 <button
                   type="submit"
-                  className="w-full rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                  className="w-full rounded-lg bg-[#18181B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#27272A]"
                 >
                   Classify Transaction
                 </button>
@@ -311,7 +311,7 @@ export const AIInsightsPage: React.FC = () => {
             <div className="mt-4 rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 text-xs">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-indigo-950">Predicted: {sandboxResult.categoryName}</span>
-                <span className="font-mono-num rounded-full bg-indigo-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                <span className="font-mono-num rounded-full bg-[#14532D] px-2.5 py-0.5 text-[11px] font-semibold text-white">
                   {Math.round(sandboxResult.confidence * 100)}% ({sandboxResult.source})
                 </span>
               </div>
@@ -329,8 +329,8 @@ export const AIInsightsPage: React.FC = () => {
             <Repeat className="h-4 w-4 text-violet-600" />
             <h2 className="text-base font-bold text-slate-900">Detected Recurring Subscriptions ({subscriptions.length})</h2>
           </div>
-          <p className="mt-1 text-xs text-slate-500">
-            Identified via SQL cadence &amp; low-variance amount clustering across monthly billing cycles
+          <p className="mt-1 text-xs text-[#6B6963]">
+            Recurring charges identified across your monthly billing history
           </p>
           <div className="mt-4 max-h-64 overflow-y-auto divide-y divide-slate-100">
             {subscriptions.map((sub, i) => (

@@ -225,7 +225,7 @@ export const TransactionsPage: React.FC = () => {
       });
       setImportOpen(false);
       setImportPreview(null);
-      showToast(`Imported & AI-categorized ${res.count} transactions into PostgreSQL.`);
+      showToast(`Imported and categorized ${res.count} transactions.`);
       loadTransactions(1);
     } catch (err) {
       setFormError(err instanceof ApiError ? err.message : 'Import failed');
@@ -270,7 +270,7 @@ export const TransactionsPage: React.FC = () => {
               setAiPreviewText('');
               setAddOpen(true);
             }}
-            className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-800"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#18181B] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#27272A]"
           >
             <Plus className="h-4 w-4" />
             Add Transaction
@@ -341,7 +341,7 @@ export const TransactionsPage: React.FC = () => {
             <option value="transfer_in">Transfer In</option>
             <option value="transfer_out">Transfer Out</option>
           </select>
-          <button type="submit" className="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800">
+          <button type="submit" className="rounded-lg bg-[#18181B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#27272A]">
             Search
           </button>
         </div>
@@ -599,7 +599,7 @@ export const TransactionsPage: React.FC = () => {
             <button type="button" onClick={() => setAddOpen(false)} className="rounded-xl px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100">
               Cancel
             </button>
-            <button type="submit" disabled={submitting} className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60">
+            <button type="submit" disabled={submitting} className="rounded-lg bg-[#18181B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#27272A] disabled:opacity-60">
               {submitting ? 'Saving...' : 'Save Transaction'}
             </button>
           </div>
@@ -611,7 +611,7 @@ export const TransactionsPage: React.FC = () => {
         open={importOpen}
         onClose={() => setImportOpen(false)}
         title="Batch Import & AI Auto-Categorizer"
-        subtitle="Paste raw bank CSV rows, preview AI merchant cleaning + categorization, then commit to PostgreSQL"
+        subtitle="Paste raw bank CSV rows to preview cleaned merchants and categories before importing"
         maxWidthClass="max-w-3xl"
       >
         <div className="space-y-4">
@@ -702,9 +702,9 @@ export const TransactionsPage: React.FC = () => {
               type="button"
               onClick={handleCommitImport}
               disabled={importing}
-              className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+              className="rounded-lg bg-[#18181B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#27272A] disabled:opacity-60"
             >
-              {importing ? 'Importing...' : 'Commit All to Database'}
+              {importing ? 'Importing...' : 'Import transactions'}
             </button>
           </div>
         </div>

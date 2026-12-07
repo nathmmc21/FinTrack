@@ -15,11 +15,6 @@ import {
   Cell,
 } from 'recharts';
 import {
-  Wallet,
-  ArrowUpRight,
-  ArrowDownRight,
-  PiggyBank,
-  Sparkles,
   AlertTriangle,
   CheckCircle2,
   Info,
@@ -27,6 +22,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { apiRequest } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 import { Budget, FinancialGoal, Transaction, AIInsight } from '../types';
 import { formatCurrency, formatDate, formatMonthLabel, formatShortCurrency } from '../utils/format';
 
@@ -42,7 +38,15 @@ interface DashboardData {
   topInsights: AIInsight[];
 }
 
+function getTimeGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
+}
+
 export const DashboardPage: React.FC = () => {
+  const { user } = useAuth();
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -78,27 +82,26 @@ export const DashboardPage: React.FC = () => {
   if (loading) {
     return (
       <div className="space-y-6 animate-pulse">
-        <div className="h-8 w-56 rounded-lg bg-slate-200" />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-36 rounded-2xl bg-slate-200" />
-          ))}
-        </div>
-        <div className="h-80 rounded-2xl bg-slate-200" />
+        <div className="h-8 w-56 rounded-lg bg-[#E8E6DF]" />
+        <div className="h-28 rounded-xl bg-[#E8E6DF]" />
+        <div className="h-80 rounded-xl bg-[#E8E6DF]" />
       </div>
     );
   }
 
   if (error || !data) {
     return (
-      <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-rose-800">
+      <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-rose-800">
         <p className="font-semibold">{error || 'Unable to load dashboard'}</p>
-        <button onClick={loadDashboard} className="mt-3 rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white">
+        <button onClick={loadDashboard} className="mt-3 rounded-lg bg-rose-700 px-4 py-2 text-xs font-semibold text-white">
           Retry
         </button>
       </div>
     );
   }
+
+  const firstName = (user?.fullName || 'there').split(' ')[0];
+  const monthLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
   const chartSeries = [
     ...data.cashflowHistory.map((m) => ({
@@ -108,7 +111,7 @@ export const DashboardPage: React.FC = () => {
       forecast: null as number | null,
     })),
     ...data.totalExpenseForecast.map((f) => ({
-      label: `${formatMonthLabel(f.month)} (AI)`,
+      label: `${formatMonthLabel(f.month)} (est.)`,
       income: null as number | null,
       expense: null as number | null,
       forecast: f.predicted,
@@ -118,207 +121,162 @@ export const DashboardPage: React.FC = () => {
   const totalCatSpend = data.categorySpending.reduce((s, c) => s + c.amount, 0);
 
   const severityBadge = (sev: AIInsight['severity']) => {
-    if (sev === 'critical') return <AlertTriangle className="h-4 w-4 text-rose-600" />;
-    if (sev === 'warning') return <AlertTriangle className="h-4 w-4 text-amber-600" />;
-    if (sev === 'positive') return <CheckCircle2 className="h-4 w-4 text-emerald-600" />;
-    return <Info className="h-4 w-4 text-indigo-600" />;
+    if (sev === 'critical') return <AlertTriangle className="h-4 w-4 text-[#BE123C]" />;
+    if (sev === 'warning') return <AlertTriangle className="h-4 w-4 text-[#B45309]" />;
+    if (sev === 'positive') return <CheckCircle2 className="h-4 w-4 text-[#15803D]" />;
+    return <Info className="h-4 w-4 text-[#57534E]" />;
   };
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Portfolio &amp; Cashflow</h1>
-          <p className="text-sm text-slate-500">
-            Real-time net worth across {data.netWorth.activeAccountCount} active accounts with AI spending intelligence
-          </p>
+          <p className="text-xs font-medium text-[#6B6963]">{monthLabel}</p>
+          <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-[#18181B]">
+            {getTimeGreeting()}, {firstName}
+          </h1>
         </div>
         <button
           type="button"
           onClick={handleRunAi}
           disabled={runningAi}
-          className="inline-flex items-center gap-2 self-start rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-indigo-600/20 transition hover:brightness-110 disabled:opacity-60"
+          className="inline-flex items-center gap-2 self-start rounded-lg border border-[#DCD9D0] bg-white px-3.5 py-2 text-xs font-medium text-[#18181B] transition hover:bg-[#FAF9F6] disabled:opacity-60"
         >
-          <RefreshCw className={`h-3.5 w-3.5 ${runningAi ? 'animate-spin' : ''}`} />
-          {runningAi ? 'Updating AI Models...' : 'Refresh AI Insights'}
+          <RefreshCw className={`h-3.5 w-3.5 text-[#57534E] ${runningAi ? 'animate-spin' : ''}`} />
+          {runningAi ? 'Updating forecasts...' : 'Refresh forecasts'}
         </button>
       </div>
 
-      {/* KPI Grid */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {/* Signature Obsidian Net Worth Card */}
-        <div className="ft-obsidian relative overflow-hidden p-5">
-          <div
-            className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full opacity-35 blur-2xl"
-            style={{ background: 'radial-gradient(circle, #10B981 0%, transparent 70%)' }}
-          />
-          <div className="relative flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300">Net Portfolio Worth</span>
-            <span className="rounded-xl border border-white/15 bg-white/10 p-2 text-emerald-300">
-              <Wallet className="h-4 w-4" />
-            </span>
-          </div>
-          <p className="font-mono-num relative mt-3 text-2xl font-extrabold tracking-tight text-white">
+      {/* Unified Editorial KPI Ledger */}
+      <div className="ft-card grid grid-cols-1 divide-y divide-[#ECEAE3] sm:grid-cols-2 sm:divide-y-0 xl:grid-cols-4 xl:divide-x">
+        <div className="p-5 sm:border-b sm:border-[#ECEAE3] xl:border-b-0">
+          <p className="text-xs font-medium text-[#6B6963]">Net worth</p>
+          <p className="font-mono-num mt-2 text-2xl font-semibold tracking-tight text-[#18181B]">
             {formatCurrency(data.netWorth.netWorth)}
           </p>
-          <div className="relative mt-2.5 flex flex-wrap gap-1.5 text-[11px]">
-            <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 font-medium text-emerald-200">
-              Assets {formatShortCurrency(data.netWorth.totalAssets)}
-            </span>
-            <span className="rounded-full bg-rose-500/20 px-2 py-0.5 font-medium text-rose-200">
-              Debt {formatShortCurrency(data.netWorth.totalLiabilities)}
-            </span>
-          </div>
+          <p className="mt-1.5 text-[11px] text-[#6B6963]">
+            {formatShortCurrency(data.netWorth.totalAssets)} assets &middot; {formatShortCurrency(data.netWorth.totalLiabilities)} debt
+          </p>
         </div>
 
-        <div className="ft-card p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Monthly Income</span>
-            <span className="rounded-xl bg-emerald-50 p-2 text-emerald-600 ring-1 ring-emerald-100">
-              <ArrowUpRight className="h-4 w-4" />
-            </span>
-          </div>
-          <p className="font-mono-num mt-3 text-2xl font-extrabold text-emerald-600">
+        <div className="p-5 sm:border-b sm:border-l sm:border-[#ECEAE3] xl:border-b-0 xl:border-l-0">
+          <p className="text-xs font-medium text-[#6B6963]">Monthly income</p>
+          <p className="font-mono-num mt-2 text-2xl font-semibold tracking-tight text-[#15803D]">
             {formatCurrency(data.currentMonthKpis.income)}
           </p>
-          <p className="mt-2 text-xs text-slate-500">Current month posted inflows</p>
+          <p className="mt-1.5 text-[11px] text-[#6B6963]">Posted deposits this month</p>
         </div>
 
-        <div className="ft-card p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Monthly Expenses</span>
-            <span className="rounded-xl bg-rose-50 p-2 text-rose-600 ring-1 ring-rose-100">
-              <ArrowDownRight className="h-4 w-4" />
-            </span>
-          </div>
-          <p className="font-mono-num mt-3 text-2xl font-extrabold text-slate-900">
+        <div className="p-5">
+          <p className="text-xs font-medium text-[#6B6963]">Monthly spending</p>
+          <p className="font-mono-num mt-2 text-2xl font-semibold tracking-tight text-[#18181B]">
             {formatCurrency(data.currentMonthKpis.expense)}
           </p>
-          <p className="mt-2 text-xs text-slate-500">
-            Next mo. AI forecast:{' '}
-            <span className="font-mono-num font-bold text-indigo-600">
+          <p className="mt-1.5 text-[11px] text-[#6B6963]">
+            Next mo. estimate:{' '}
+            <span className="font-mono-num font-medium text-[#18181B]">
               {data.totalExpenseForecast[0] ? formatCurrency(data.totalExpenseForecast[0].predicted) : '—'}
             </span>
           </p>
         </div>
 
-        <div className="ft-card p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Savings Rate</span>
-            <span className="rounded-xl bg-indigo-50 p-2 text-indigo-600 ring-1 ring-indigo-100">
-              <PiggyBank className="h-4 w-4" />
-            </span>
-          </div>
-          <div className="mt-3 flex items-baseline justify-between">
-            <p className="font-mono-num text-2xl font-extrabold text-indigo-600">
+        <div className="p-5 sm:border-l sm:border-[#ECEAE3] xl:border-l-0">
+          <p className="text-xs font-medium text-[#6B6963]">Savings rate</p>
+          <div className="mt-2 flex items-baseline gap-2.5">
+            <p className="font-mono-num text-2xl font-semibold tracking-tight text-[#18181B]">
               {data.currentMonthKpis.savingsRatePct.toFixed(1)}%
             </p>
-            <span className="font-mono-num text-xs font-semibold text-slate-600">
+            <span className="font-mono-num text-xs text-[#15803D]">
               +{formatShortCurrency(data.currentMonthKpis.netSavings)}
             </span>
           </div>
-          <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+          <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#ECEAE3]">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-indigo-600"
+              className="h-full rounded-full bg-[#15803D]"
               style={{ width: `${Math.min(Math.max(data.currentMonthKpis.savingsRatePct, 0), 100)}%` }}
             />
           </div>
         </div>
       </div>
 
-      {/* Main Chart + AI Insights */}
+      {/* Main Chart + Spending Notes */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <div className="ft-card p-6 xl:col-span-2">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-slate-900">Cashflow History &amp; 3-Month AI Expense Forecast</h2>
-              <p className="text-xs text-slate-500">Historical monthly income vs. spending + Holt-regression expense projection</p>
+              <h2 className="text-sm font-bold text-[#18181B]">Cashflow &amp; 3-month spending projection</h2>
+              <p className="text-xs text-[#6B6963]">Monthly income vs. spending with upcoming projected expenses</p>
             </div>
-            <Link to="/ai-insights" className="text-xs font-semibold text-indigo-600 hover:text-indigo-700">
-              Explore AI Models &rarr;
+            <Link to="/ai-insights" className="text-xs font-medium text-[#14532D] hover:underline">
+              See full forecast &rarr;
             </Link>
           </div>
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={chartSeries} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="incomeGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#10B981" />
-                    <stop offset="100%" stopColor="#059669" />
-                  </linearGradient>
-                  <linearGradient id="expenseGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#1E293B" />
-                    <stop offset="100%" stopColor="#0F172A" />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-                <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E6E4DD" vertical={false} />
+                <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#6B6963' }} axisLine={false} tickLine={false} />
                 <YAxis
                   tickFormatter={(v) => formatShortCurrency(v)}
-                  tick={{ fontSize: 11, fill: '#64748B' }}
+                  tick={{ fontSize: 11, fill: '#6B6963' }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <Tooltip
                   formatter={(value: any) => (value != null ? formatCurrency(value) : '—')}
                   contentStyle={{
-                    borderRadius: '12px',
-                    borderColor: '#E2E8F0',
+                    borderRadius: '8px',
+                    borderColor: '#E6E4DD',
                     fontSize: '12px',
-                    boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.1)',
+                    boxShadow: '0 4px 12px rgba(24, 24, 27, 0.08)',
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
-                <Bar dataKey="income" name="Income" fill="url(#incomeGrad)" radius={[6, 6, 0, 0]} maxBarSize={26} />
-                <Bar dataKey="expense" name="Actual Expense" fill="url(#expenseGrad)" radius={[6, 6, 0, 0]} maxBarSize={26} />
+                <Bar dataKey="income" name="Income" fill="#15803D" radius={[4, 4, 0, 0]} maxBarSize={24} />
+                <Bar dataKey="expense" name="Actual spending" fill="#27272A" radius={[4, 4, 0, 0]} maxBarSize={24} />
                 <Line
                   type="monotone"
                   dataKey="forecast"
-                  name="AI Projected Spend"
-                  stroke="#4F46E5"
-                  strokeWidth={3}
-                  strokeDasharray="6 4"
-                  dot={{ r: 5, fill: '#4F46E5', strokeWidth: 2, stroke: '#fff' }}
+                  name="Projected spending"
+                  stroke="#B45309"
+                  strokeWidth={2.5}
+                  strokeDasharray="5 4"
+                  dot={{ r: 4, fill: '#B45309', strokeWidth: 2, stroke: '#fff' }}
                 />
               </ComposedChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        {/* AI Insights */}
+        {/* Spending Notes / Insights */}
         <div className="ft-card p-6">
           <div className="mb-4 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="rounded-lg bg-indigo-50 p-1.5 text-indigo-600">
-                <Sparkles className="h-4 w-4" />
-              </span>
-              <h2 className="text-base font-bold text-slate-900">AI Financial Insights</h2>
-            </div>
-            <Link to="/ai-insights" className="text-xs font-semibold text-indigo-600 hover:underline">
-              View All
+            <h2 className="text-sm font-bold text-[#18181B]">Insights &amp; alerts</h2>
+            <Link to="/ai-insights" className="text-xs font-medium text-[#14532D] hover:underline">
+              View all
             </Link>
           </div>
           <div className="space-y-3">
             {data.topInsights.length === 0 ? (
-              <p className="text-sm text-slate-500">No active alerts. Click "Refresh AI Insights" to run diagnostics.</p>
+              <p className="text-xs text-[#6B6963]">No active notes right now. Click "Refresh forecasts" to update.</p>
             ) : (
               data.topInsights.map((ins) => {
-                const accent =
+                const bg =
                   ins.severity === 'critical'
-                    ? 'border-l-rose-500 bg-rose-50/50'
+                    ? 'border-l-[#BE123C] bg-rose-50/40'
                     : ins.severity === 'warning'
-                      ? 'border-l-amber-500 bg-amber-50/50'
+                      ? 'border-l-[#B45309] bg-amber-50/40'
                       : ins.severity === 'positive'
-                        ? 'border-l-emerald-500 bg-emerald-50/50'
-                        : 'border-l-indigo-500 bg-slate-50/80';
+                        ? 'border-l-[#15803D] bg-[#EAF4EE]/50'
+                        : 'border-l-[#78756E] bg-[#FAF9F6]';
                 return (
-                  <div key={ins.insight_id} className={`rounded-xl border border-slate-100 border-l-4 p-3.5 ${accent}`}>
+                  <div key={ins.insight_id} className={`rounded-lg border border-[#ECEAE3] border-l-[3px] p-3 ${bg}`}>
                     <div className="flex items-start gap-2.5">
                       <div className="mt-0.5 shrink-0">{severityBadge(ins.severity)}</div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-bold text-slate-900">{ins.title}</p>
-                        <p className="mt-1 text-xs leading-relaxed text-slate-600">{ins.summary}</p>
+                        <p className="text-xs font-semibold text-[#18181B]">{ins.title}</p>
+                        <p className="mt-1 text-xs leading-relaxed text-[#57534E]">{ins.summary}</p>
                       </div>
                     </div>
                   </div>
@@ -329,16 +287,15 @@ export const DashboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Category Breakdown Donut + Budgets + Goals + Recent Transactions */}
+      {/* Category Breakdown + Budgets + Goals + Recent Activity */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-4">
-        {/* Category Donut */}
         <div className="ft-card p-6">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-base font-bold text-slate-900">Monthly Spend Mix</h2>
-            <span className="font-mono-num text-xs font-semibold text-slate-500">{formatShortCurrency(totalCatSpend)}</span>
+            <h2 className="text-sm font-bold text-[#18181B]">Spending breakdown</h2>
+            <span className="font-mono-num text-xs font-medium text-[#6B6963]">{formatShortCurrency(totalCatSpend)}</span>
           </div>
           {data.categorySpending.length === 0 ? (
-            <p className="py-10 text-center text-xs text-slate-400">No expenses logged this month.</p>
+            <p className="py-10 text-center text-xs text-[#6B6963]">No expenses logged this month.</p>
           ) : (
             <>
               <div className="h-44 w-full">
@@ -349,11 +306,11 @@ export const DashboardPage: React.FC = () => {
                       dataKey="amount"
                       nameKey="categoryName"
                       innerRadius={46}
-                      outerRadius={70}
-                      paddingAngle={2.5}
+                      outerRadius={68}
+                      paddingAngle={2}
                     >
                       {data.categorySpending.map((entry) => (
-                        <Cell key={entry.categoryId} fill={entry.colorHex || '#4F46E5'} />
+                        <Cell key={entry.categoryId} fill={entry.colorHex || '#14532D'} />
                       ))}
                     </Pie>
                     <Tooltip formatter={(v: any) => formatCurrency(v)} />
@@ -363,11 +320,11 @@ export const DashboardPage: React.FC = () => {
               <div className="mt-2 space-y-1.5">
                 {data.categorySpending.slice(0, 4).map((c) => (
                   <div key={c.categoryId} className="flex items-center justify-between text-xs">
-                    <span className="flex items-center gap-2 truncate text-slate-700">
-                      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: c.colorHex }} />
+                    <span className="flex items-center gap-2 truncate text-[#57534E]">
+                      <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: c.colorHex }} />
                       <span className="truncate">{c.categoryName}</span>
                     </span>
-                    <span className="font-mono-num font-semibold text-slate-900">{formatShortCurrency(c.amount)}</span>
+                    <span className="font-mono-num font-medium text-[#18181B]">{formatShortCurrency(c.amount)}</span>
                   </div>
                 ))}
               </div>
@@ -378,8 +335,8 @@ export const DashboardPage: React.FC = () => {
         {/* Budget Health */}
         <div className="ft-card p-6">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-base font-bold text-slate-900">Monthly Budgets</h2>
-            <Link to="/budgets" className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline">
+            <h2 className="text-sm font-bold text-[#18181B]">Budgets</h2>
+            <Link to="/budgets" className="inline-flex items-center gap-1 text-xs font-medium text-[#14532D] hover:underline">
               Manage <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
@@ -388,54 +345,54 @@ export const DashboardPage: React.FC = () => {
               const pct = Math.min(Number(b.utilization_pct), 100);
               const barColor =
                 b.budget_status === 'exceeded'
-                  ? 'bg-rose-600'
+                  ? 'bg-[#BE123C]'
                   : b.budget_status === 'warning'
-                    ? 'bg-amber-500'
-                    : 'bg-emerald-600';
+                    ? 'bg-[#B45309]'
+                    : 'bg-[#15803D]';
               return (
                 <div key={b.budget_id}>
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-slate-800">{b.category_name}</span>
-                    <span className="font-mono-num text-slate-600">
+                    <span className="font-medium text-[#18181B]">{b.category_name}</span>
+                    <span className="font-mono-num text-[#6B6963]">
                       {formatShortCurrency(b.spent_amount)} / {formatShortCurrency(b.limit_amount)}
                     </span>
                   </div>
-                  <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#ECEAE3]">
                     <div className={`h-full rounded-full ${barColor}`} style={{ width: `${pct}%` }} />
                   </div>
                 </div>
               );
             })}
-            {data.budgets.length === 0 && <p className="text-xs text-slate-500">No budgets set for this month.</p>}
+            {data.budgets.length === 0 && <p className="text-xs text-[#6B6963]">No budgets set for this month.</p>}
           </div>
         </div>
 
         {/* Goals Progress */}
         <div className="ft-card p-6">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-base font-bold text-slate-900">Financial Goals</h2>
-            <Link to="/goals" className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline">
+            <h2 className="text-sm font-bold text-[#18181B]">Goals</h2>
+            <Link to="/goals" className="inline-flex items-center gap-1 text-xs font-medium text-[#14532D] hover:underline">
               Manage <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
-          <div className="space-y-3.5">
+          <div className="space-y-3">
             {data.goals.slice(0, 4).map((g) => (
-              <div key={g.goal_id} className="rounded-xl border border-slate-100 bg-slate-50/60 p-3">
+              <div key={g.goal_id} className="rounded-lg border border-[#ECEAE3] bg-[#FAF9F6] p-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-xs font-bold text-slate-900">{g.goal_name}</span>
-                  <span className="font-mono-num text-xs font-bold text-indigo-600">{Number(g.progress_pct).toFixed(0)}%</span>
+                  <span className="truncate text-xs font-semibold text-[#18181B]">{g.goal_name}</span>
+                  <span className="font-mono-num text-xs font-semibold text-[#15803D]">{Number(g.progress_pct).toFixed(0)}%</span>
                 </div>
-                <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200/70">
+                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E5E3DC]">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500"
+                    className="h-full rounded-full bg-[#15803D]"
                     style={{ width: `${Math.min(Number(g.progress_pct), 100)}%` }}
                   />
                 </div>
-                <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500">
+                <div className="mt-1.5 flex items-center justify-between text-[11px] text-[#6B6963]">
                   <span className="font-mono-num">
-                    {formatShortCurrency(g.current_amount)} / {formatShortCurrency(g.target_amount)}
+                    {formatShortCurrency(g.current_amount)} of {formatShortCurrency(g.target_amount)}
                   </span>
-                  <span>{g.status === 'completed' ? 'Completed' : g.target_date ? formatDate(g.target_date) : 'Flexible'}</span>
+                  <span>{g.status === 'completed' ? 'Done' : g.target_date ? formatDate(g.target_date) : 'Open'}</span>
                 </div>
               </div>
             ))}
@@ -445,28 +402,28 @@ export const DashboardPage: React.FC = () => {
         {/* Recent Transactions */}
         <div className="ft-card p-6">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-base font-bold text-slate-900">Recent Activity</h2>
+            <h2 className="text-sm font-bold text-[#18181B]">Recent activity</h2>
             <Link
               to="/transactions"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#14532D] hover:underline"
             >
-              Ledger <ArrowRight className="h-3 w-3" />
+              View all <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-[#ECEAE3]">
             {data.recentTransactions.slice(0, 6).map((tx) => {
               const isInflow = tx.transaction_type === 'income' || tx.transaction_type === 'transfer_in';
               return (
                 <div key={tx.transaction_id} className="flex items-center justify-between py-2.5">
                   <div className="min-w-0 pr-2">
-                    <p className="truncate text-xs font-semibold text-slate-900">{tx.merchant_name}</p>
-                    <p className="truncate text-[11px] text-slate-500">
-                      {tx.category_name || 'Uncategorized'} &bull; {formatDate(tx.transaction_date)}
+                    <p className="truncate text-xs font-medium text-[#18181B]">{tx.merchant_name}</p>
+                    <p className="truncate text-[11px] text-[#6B6963]">
+                      {tx.category_name || 'Uncategorized'} &middot; {formatDate(tx.transaction_date)}
                     </p>
                   </div>
                   <span
-                    className={`font-mono-num shrink-0 text-xs font-bold ${
-                      isInflow ? 'text-emerald-600' : 'text-slate-900'
+                    className={`font-mono-num shrink-0 text-xs font-semibold ${
+                      isInflow ? 'text-[#15803D]' : 'text-[#18181B]'
                     }`}
                   >
                     {isInflow ? '+' : '-'}

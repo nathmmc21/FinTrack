@@ -115,8 +115,8 @@ export const BudgetsPage: React.FC = () => {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Categorized Budgets</h1>
-          <p className="text-sm text-slate-500">
-            Powered by PostgreSQL view <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">v_budget_utilization</code> &amp; threshold alert triggers
+          <p className="text-sm text-[#6B6963]">
+            Monthly spending limits and progress by category
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -129,7 +129,7 @@ export const BudgetsPage: React.FC = () => {
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#18181B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#27272A]"
           >
             <Plus className="h-4 w-4" />
             New Budget
@@ -158,7 +158,7 @@ export const BudgetsPage: React.FC = () => {
         </div>
         <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-slate-100">
           <div
-            className={`h-full rounded-full ${totalSpent > totalLimit ? 'bg-rose-600' : 'bg-indigo-600'}`}
+            className={`h-full rounded-full ${totalSpent > totalLimit ? 'bg-[#BE123C]' : 'bg-[#15803D]'}`}
             style={{ width: `${overallPct}%` }}
           />
         </div>
@@ -305,7 +305,7 @@ export const BudgetsPage: React.FC = () => {
             <button type="button" onClick={() => setModalOpen(false)} className="rounded-xl px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100">
               Cancel
             </button>
-            <button type="submit" disabled={submitting} className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800">
+            <button type="submit" disabled={submitting} className="rounded-lg bg-[#18181B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#27272A]">
               {submitting ? 'Saving...' : 'Save Budget'}
             </button>
           </div>

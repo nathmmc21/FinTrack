@@ -113,9 +113,9 @@ export const GoalsPage: React.FC = () => {
       setContribGoal(null);
       setContribNote('');
       if (res.goal.status === 'completed') {
-        showToast(`"${res.goal.goal_name}" reached 100% and was auto-completed by SQL trigger!`);
+        showToast(`"${res.goal.goal_name}" reached 100% and is now marked completed!`);
       } else {
-        showToast(`Allocated ${formatCurrency(contribAmount)} via sp_allocate_goal_contribution.`);
+        showToast(`Added ${formatCurrency(contribAmount)} toward ${res.goal.goal_name}.`);
       }
       await loadData();
     } catch (err) {
@@ -136,8 +136,8 @@ export const GoalsPage: React.FC = () => {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Financial Goals</h1>
-          <p className="text-sm text-slate-500">
-            Track milestones with <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">v_goal_progress</code>, stored procedure allocations, and auto-completion triggers
+          <p className="text-sm text-[#6B6963]">
+            Track savings targets, deadlines, and recommended monthly pace
           </p>
         </div>
         <button
@@ -146,7 +146,7 @@ export const GoalsPage: React.FC = () => {
             setFormError('');
             setCreateOpen(true);
           }}
-          className="inline-flex items-center gap-2 self-start rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800"
+          className="inline-flex items-center gap-2 self-start rounded-lg bg-[#18181B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#27272A]"
         >
           <Plus className="h-4 w-4" />
           New Goal
@@ -208,7 +208,7 @@ export const GoalsPage: React.FC = () => {
                   </div>
                   <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-slate-100">
                     <div
-                      className={`h-full rounded-full transition-all ${isCompleted ? 'bg-emerald-600' : 'bg-indigo-600'}`}
+                      className="h-full rounded-full bg-[#15803D] transition-all"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -236,7 +236,7 @@ export const GoalsPage: React.FC = () => {
                         setFormError('');
                         setContribGoal(g);
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#14532D] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#166534]"
                     >
                       <ArrowUpCircle className="h-3.5 w-3.5" />
                       Contribute Funds
@@ -333,7 +333,7 @@ export const GoalsPage: React.FC = () => {
             <button type="button" onClick={() => setCreateOpen(false)} className="rounded-xl px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100">
               Cancel
             </button>
-            <button type="submit" disabled={submitting} className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800">
+            <button type="submit" disabled={submitting} className="rounded-lg bg-[#18181B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#27272A]">
               {submitting ? 'Creating...' : 'Create Goal'}
             </button>
           </div>
@@ -345,7 +345,7 @@ export const GoalsPage: React.FC = () => {
         open={Boolean(contribGoal)}
         onClose={() => setContribGoal(null)}
         title={`Contribute to ${contribGoal?.goal_name || ''}`}
-        subtitle="Calls sp_allocate_goal_contribution & transfers funds if linked to a distinct account"
+        subtitle="Record a deposit toward this savings goal"
       >
         <form onSubmit={handleContribute} className="space-y-4">
           <div>
@@ -390,7 +390,7 @@ export const GoalsPage: React.FC = () => {
             <button type="button" onClick={() => setContribGoal(null)} className="rounded-xl px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100">
               Cancel
             </button>
-            <button type="submit" disabled={submitting} className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">
+            <button type="submit" disabled={submitting} className="rounded-lg bg-[#14532D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#166534]">
               {submitting ? 'Allocating...' : 'Confirm Contribution'}
             </button>
           </div>

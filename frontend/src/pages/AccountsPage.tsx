@@ -117,7 +117,7 @@ export const AccountsPage: React.FC = () => {
       setTransferOpen(false);
       setTransferAmount('');
       setTransferDesc('');
-      showToast('Transfer executed atomically via sp_transfer_funds.');
+      showToast('Transfer completed.');
       await load();
     } catch (err) {
       setFormError(err instanceof ApiError ? err.message : 'Transfer failed');
@@ -144,8 +144,8 @@ export const AccountsPage: React.FC = () => {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Portfolio &amp; Accounts</h1>
-          <p className="text-sm text-slate-500">
-            Bank accounts, brokerage holdings, and credit cards synced automatically via SQL triggers
+          <p className="text-sm text-[#6B6963]">
+            Checking, savings, investment, and credit card balances
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5">
@@ -195,9 +195,9 @@ export const AccountsPage: React.FC = () => {
             {formatCurrency(data.netWorth.totalLiabilities)}
           </p>
         </div>
-        <div className="ft-obsidian p-5">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300">Net Portfolio Worth</span>
-          <p className="font-mono-num mt-2 text-2xl font-extrabold text-white">{formatCurrency(data.netWorth.netWorth)}</p>
+        <div className="ft-charcoal p-5">
+          <span className="text-xs font-medium text-[#A8A29E]">Net worth</span>
+          <p className="font-mono-num mt-2 text-2xl font-semibold text-[#FAF9F6]">{formatCurrency(data.netWorth.netWorth)}</p>
         </div>
       </div>
 
@@ -253,34 +253,29 @@ export const AccountsPage: React.FC = () => {
               const limit = Number(acc.credit_limit || 0);
               const util = limit > 0 ? Math.min((bal / limit) * 100, 100) : 0;
               return (
-                <div key={acc.account_id} className="ft-obsidian relative overflow-hidden p-5">
-                  <div
-                    className="pointer-events-none absolute -right-10 -bottom-10 h-36 w-36 rounded-full opacity-25 blur-2xl"
-                    style={{ background: 'radial-gradient(circle, #6366F1 0%, transparent 70%)' }}
-                  />
-                  <div className="relative flex items-start justify-between">
+                <div key={acc.account_id} className="ft-charcoal p-5">
+                  <div className="flex items-start justify-between">
                     <div>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-200">
+                      <span className="inline-flex items-center rounded-md border border-white/15 bg-white/10 px-2 py-0.5 text-[11px] font-medium text-[#E7E5E4]">
                         {acc.account_type_name}
                       </span>
-                      <h3 className="mt-2.5 text-base font-bold text-white">{acc.account_name}</h3>
-                      <p className="mt-0.5 font-mono text-xs text-slate-400">
+                      <h3 className="mt-2.5 text-base font-bold text-[#FAF9F6]">{acc.account_name}</h3>
+                      <p className="mt-0.5 font-mono text-xs text-[#A8A29E]">
                         {acc.institution_name || 'Card Issuer'} {acc.account_mask ? `•••• ${acc.account_mask}` : ''}
                       </p>
                     </div>
-                    {/* Subtle EMV Chip Graphic */}
-                    <div className="h-7 w-9 rounded-md border border-amber-300/40 bg-gradient-to-br from-amber-200/30 to-amber-500/20" />
+                    <div className="h-6 w-8 rounded border border-amber-300/35 bg-amber-200/15" />
                   </div>
-                  <div className="relative mt-5 border-t border-white/10 pt-4">
+                  <div className="mt-5 border-t border-white/10 pt-4">
                     <div className="flex items-baseline justify-between">
                       <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Current Balance</p>
-                        <p className="font-mono-num mt-1 text-2xl font-extrabold text-white">
+                        <p className="text-[11px] font-medium text-[#A8A29E]">Current balance</p>
+                        <p className="font-mono-num mt-1 text-2xl font-semibold text-[#FAF9F6]">
                           {formatCurrency(bal, acc.currency)}
                         </p>
                       </div>
                       {limit > 0 && (
-                        <span className="font-mono-num text-xs font-semibold text-slate-300">
+                        <span className="font-mono-num text-xs font-medium text-[#D6D3D1]">
                           {util.toFixed(1)}% of {formatCurrency(limit)}
                         </span>
                       )}
@@ -400,8 +395,8 @@ export const AccountsPage: React.FC = () => {
       <Modal
         open={transferOpen}
         onClose={() => setTransferOpen(false)}
-        title="Atomic Fund Transfer"
-        subtitle="Executes PostgreSQL stored procedure sp_transfer_funds with balance validation"
+        title="Transfer funds"
+        subtitle="Move money between your accounts"
       >
         <form onSubmit={handleTransfer} className="space-y-4">
           <div>

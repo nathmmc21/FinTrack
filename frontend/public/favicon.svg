@@ -1,24 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="ftBg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0B1426" />
-      <stop offset="100%" stop-color="#132240" />
-    </linearGradient>
-    <linearGradient id="ftEmerald" x1="14" y1="48" x2="50" y2="14" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#10B981" />
-      <stop offset="55%" stop-color="#06B6D4" />
-      <stop offset="100%" stop-color="#6366F1" />
-    </linearGradient>
-    <linearGradient id="ftBar" x1="16" y1="16" x2="48" y2="30" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#34D399" />
-      <stop offset="100%" stop-color="#22D3EE" />
-    </linearGradient>
-  </defs>
-  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#ftBg)" />
-  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="url(#ftEmerald)" stroke-opacity="0.35" stroke-width="1.5" />
-  <!-- Geometric Prism F Stem & Trajectory -->
-  <path d="M18 47V21C18 18.2386 20.2386 16 23 16H46L41.5 23.5H26V29.5H39.5L35 36.5H26V47H18Z" fill="url(#ftBar)" />
-  <!-- Ascending Growth Trajectory Spark -->
-  <path d="M31 44.5L39.5 36L43.5 39.5L50 30.5" stroke="#818CF8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
-  <circle cx="50" cy="30.5" r="2.8" fill="#34D399" />
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#14532D" />
+  <rect x="18" y="16" width="28" height="7" rx="2" fill="#FAF9F6" />
+  <rect x="18" y="28" width="21" height="7" rx="2" fill="#FAF9F6" />
+  <rect x="18" y="16" width="7.5" height="32" rx="2" fill="#FAF9F6" />
 </svg>
