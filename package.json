@@ -1,0 +1,22 @@
+{
+  "name": "fintrack-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FinTrack — Financial Portfolio & Budget Tracker with AI Categorization & Spending Forecasting",
+  "scripts": {
+    "certs:generate": "node scripts/ensure-certs.cjs",
+    "dev": "node scripts/ensure-certs.cjs && concurrently -n API,WEB -c cyan,emerald \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+    "dev:backend": "node scripts/ensure-certs.cjs && npm --prefix backend run dev",
+    "dev:frontend": "node scripts/ensure-certs.cjs && npm --prefix frontend run dev",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "start": "node backend/dist/server.js",
+    "share": "node scripts/share-public.cjs",
+    "db:migrate": "npm --prefix backend run db:migrate",
+    "db:reset": "npm --prefix backend run db:reset",
+    "test:verify": "npm --prefix backend run test:verify"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "selfsigned": "^2.4.1"
+  }
+}

@@ -1,0 +1,116 @@
+import { db } from '../db/database';
+import { RoleName } from '../middleware/auth.middleware';
+
+export interface UserRow {
+  user_id: string;
+  role_id: number;
+  role_name: RoleName;
+  email: string;
+  password_hash: string;
+  full_name: string;
+  base_currency: string;
+  is_active: boolean;
+  last_login_at: string | null;
+  created_at: string;
+}
+
+export interface RefreshTokenRow {
+  token_id: string;
+  user_id: string;
+  token_hash: string;
+  expires_at: string;
+  revoked_at: string | null;
+  replaced_by_token_id: string | null;
+}
+
+export const authRepository = {
+  async findUserByEmail(email: string): Promise<UserRow | null> {
+    const res = await db.query<UserRow>(
+      `SELECT u.user_id, u.role_id, r.role_name, u.email, u.password_hash, u.full_name, u.base_currency, u.is_active, u.last_login_at, u.created_at
+       FROM users u
+       JOIN roles r ON r.role_id = u.role_id
+       WHERE LOWER(u.email) = LOWER($1)`,
+      [email]
+    );
+    return res.rows[0] ?? null;
+  },
+
+  async findUserById(userId: string): Promise<UserRow | null> {
+    const res = await db.query<UserRow>(
+      `SELECT u.user_id, u.role_id, r.role_name, u.email, u.password_hash, u.full_name, u.base_currency, u.is_active, u.last_login_at, u.created_at
+       FROM users u
+       JOIN roles r ON r.role_id = u.role_id
+       WHERE u.user_id = $1`,
+      [userId]
+    );
+    return res.rows[0] ?? null;
+  },
+
+  async getRoleId(roleName: RoleName): Promise<number> {
+    const res = await db.query<{ role_id: number }>('SELECT role_id FROM roles WHERE role_name = $1', [roleName]);
+    if (res.rows.length === 0) throw new Error(`Role '${roleName}' not found`);
+    return res.rows[0].role_id;
+  },
+
+  async createUser(params: {
+    email: string;
+    passwordHash: string;
+    fullName: string;
+    baseCurrency: string;
+    roleName?: RoleName;
+  }): Promise<UserRow> {
+    const roleId = await this.getRoleId(params.roleName ?? 'user');
+    const res = await db.query<{ user_id: string }>(
+      `INSERT INTO users (role_id, email, password_hash, full_name, base_currency)
+       VALUES ($1, LOWER($2), $3, $4, $5)
+       RETURNING user_id`,
+      [roleId, params.email, params.passwordHash, params.fullName, params.baseCurrency]
+    );
+    const created = await this.findUserById(res.rows[0].user_id);
+    if (!created) throw new Error('Failed to load newly created user');
+    return created;
+  },
+
+  async updateLastLogin(userId: string): Promise<void> {
+    await db.query('UPDATE users SET last_login_at = NOW() WHERE user_id = $1', [userId]);
+  },
+
+  async storeRefreshToken(params: {
+    userId: string;
+    tokenHash: string;
+    expiresAt: Date;
+    userAgent?: string;
+    ipAddress?: string;
+  }): Promise<string> {
+    const res = await db.query<{ token_id: string }>(
+      `INSERT INTO refresh_tokens (user_id, token_hash, expires_at, user_agent, ip_address)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING token_id`,
+      [params.userId, params.tokenHash, params.expiresAt.toISOString(), params.userAgent ?? null, params.ipAddress ?? null]
+    );
+    return res.rows[0].token_id;
+  },
+
+  async findRefreshTokenByHash(tokenHash: string): Promise<RefreshTokenRow | null> {
+    const res = await db.query<RefreshTokenRow>(
+      `SELECT token_id, user_id, token_hash, expires_at, revoked_at, replaced_by_token_id
+       FROM refresh_tokens
+       WHERE token_hash = $1`,
+      [tokenHash]
+    );
+    return res.rows[0] ?? null;
+  },
+
+  async revokeRefreshToken(tokenId: string, replacedByTokenId?: string): Promise<void> {
+    await db.query(
+      `UPDATE refresh_tokens
+       SET revoked_at = NOW(), replaced_by_token_id = COALESCE($2, replaced_by_token_id)
+       WHERE token_id = $1`,
+      [tokenId, replacedByTokenId ?? null]
+    );
+  },
+
+  async revokeAllUserTokens(userId: string): Promise<void> {
+    await db.query('UPDATE refresh_tokens SET revoked_at = NOW() WHERE user_id = $1 AND revoked_at IS NULL', [userId]);
+  },
+};

@@ -1,0 +1,21 @@
+export class AppError extends Error {
+  public readonly statusCode: number;
+  public readonly code: string;
+  public readonly details?: unknown;
+
+  constructor(statusCode: number, code: string, message: string, details?: unknown) {
+    super(message);
+    this.statusCode = statusCode;
+    this.code = code;
+    this.details = details;
+    Object.setPrototypeOf(this, AppError.prototype);
+  }
+}
+
+export const Errors = {
+  unauthorized: (msg = 'Authentication required') => new AppError(401, 'UNAUTHORIZED', msg),
+  forbidden: (msg = 'Insufficient permissions for this resource') => new AppError(403, 'FORBIDDEN', msg),
+  notFound: (msg = 'Resource not found') => new AppError(404, 'NOT_FOUND', msg),
+  badRequest: (msg: string, details?: unknown) => new AppError(400, 'BAD_REQUEST', msg, details),
+  conflict: (msg: string) => new AppError(409, 'CONFLICT', msg),
+};

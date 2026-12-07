@@ -1,0 +1,16 @@
+# FinTrack — Team Work Distribution (10-Member Engineering Matrix)
+
+To demonstrate structured, balanced engineering ownership across a 10-member project team, FinTrack is organized into 10 modular workstreams with clear interfaces and deliverables:
+
+| Member | Assigned Module / Role | Primary Deliverables | Key Files Owned |
+|---|---|---|---|
+| **Member 1** | Database Architect (3NF Schema & Indexing) | ERD design, 1NF–3NF normalization, 15-table DDL, composite & partial indexes | `backend/sql/001_schema.sql`, `backend/sql/002_indexes.sql`, `docs/ERD.md` |
+| **Member 2** | Advanced SQL Engineer (Views, Procedures & Triggers) | 5 analytical views, `sp_transfer_funds`, `sp_allocate_goal_contribution`, `fn_record_transaction`, `fn_get_spending_forecast_baseline`, 5 trigger functions | `backend/sql/003_views.sql`, `backend/sql/004_functions_procedures.sql`, `backend/sql/005_triggers.sql` |
+| **Member 3** | Security & Authentication Lead | Password hashing (`bcryptjs` cost 12), JWT access tokens, rotating SHA-256 `HttpOnly` refresh tokens, RBAC middleware, Helmet/Rate-Limit | `backend/src/services/auth.service.ts`, `backend/src/middleware/auth.middleware.ts`, `backend/src/middleware/rbac.middleware.ts` |
+| **Member 4** | Core Backend & Portfolio API Engineer | Layered MVC/Repository architecture for Accounts, Budgets, Goals, Categories, and Dashboard aggregation | `backend/src/repositories/*`, `backend/src/controllers/*`, `backend/src/services/dashboard.service.ts` |
+| **Member 5** | AI Categorization & NLP Engineer | Raw bank feed cleaner, PostgreSQL rule matcher, Laplace-smoothed Naive Bayes classifier, feedback learning loop, optional Gemini LLM fallback | `backend/src/services/ai-categorizer.service.ts`, `backend/src/services/transactions.service.ts` |
+| **Member 6** | AI Forecasting & Insights Engineer | Holt linear exponential smoothing blended with SQL `REGR_SLOPE`, 90% confidence intervals, Z-score anomaly & subscription detection | `backend/src/services/ai-forecast.service.ts`, `backend/src/controllers/ai.controller.ts` |
+| **Member 7** | Frontend Core & Auth UX Engineer | Vite + React 19 + Tailwind v4 shell, AuthContext silent token refresh, Login/Register & Demo RBAC workspace switcher | `frontend/src/api/client.ts`, `frontend/src/context/AuthContext.tsx`, `frontend/src/components/AppShell.tsx`, `frontend/src/pages/LoginPage.tsx` |
+| **Member 8** | Portfolio, Budgets & Goals UI Engineer | Accounts & atomic Transfer UI, Budget utilization cards, Goal progress & contribution modals | `frontend/src/pages/AccountsPage.tsx`, `frontend/src/pages/BudgetsPage.tsx`, `frontend/src/pages/GoalsPage.tsx` |
+| **Member 9** | Data Visualization & AI Frontend Engineer | Dashboard Recharts Cashflow + AI Forecast composed chart, Transactions ledger + Batch CSV AI Importer, AI Insights & Sandbox page | `frontend/src/pages/DashboardPage.tsx`, `frontend/src/pages/TransactionsPage.tsx`, `frontend/src/pages/AIInsightsPage.tsx` |
+| **Member 10** | Admin Console, QA Verification & Documentation Lead | Admin RBAC & live PostgreSQL catalog console, Data Dictionary, API Documentation, automated end-to-end verification suite | `frontend/src/pages/AdminPage.tsx`, `backend/src/scripts/verify.ts`, `docs/DATA_DICTIONARY.md`, `docs/API_DOCUMENTATION.md` |
