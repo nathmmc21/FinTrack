@@ -50,8 +50,8 @@ export const emailService = {
         port: env.SMTP_PORT,
         secure: env.SMTP_PORT === 465,
         auth: {
-          user: env.SMTP_USER,
-          pass: env.SMTP_PASS,
+          user: env.SMTP_USER.trim(),
+          pass: env.SMTP_PASS.replace(/\s+/g, ''),
         },
       });
 
