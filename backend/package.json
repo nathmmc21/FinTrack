@@ -23,6 +23,7 @@
     "google-auth-library": "^11.3.4",
     "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.2",
+    "nodemailer": "^10.6.4",
     "pg": "^8.13.3",
     "zod": "^3.24.1"
   },
@@ -33,6 +34,7 @@
     "@types/express": "^5.0.0",
     "@types/jsonwebtoken": "^9.0.7",
     "@types/node": "^22.10.5",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.11.10",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"

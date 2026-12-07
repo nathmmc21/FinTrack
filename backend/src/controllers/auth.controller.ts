@@ -19,6 +19,15 @@ function setRefreshCookie(req: Request, res: Response, token: string) {
 }
 
 export const authController = {
+  async requestRegisterCode(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await authService.requestRegisterCode(req.body);
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  },
+
   async register(req: Request, res: Response, next: NextFunction) {
     try {
       const result = await authService.register({
@@ -31,6 +40,24 @@ export const authController = {
         user: result.user,
         accessToken: result.accessToken,
       });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async requestPasswordReset(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await authService.requestPasswordResetCode(req.body);
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async resetPassword(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await authService.resetPassword(req.body);
+      res.json(result);
     } catch (err) {
       next(err);
     }

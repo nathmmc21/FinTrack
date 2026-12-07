@@ -4,13 +4,45 @@ import jwt, { SignOptions } from 'jsonwebtoken';
 import { OAuth2Client } from 'google-auth-library';
 import { env } from '../config/env';
 import { authRepository, UserRow } from '../repositories/auth.repository';
+import { emailService, VerificationPurpose } from './email.service';
 import { AppError, Errors } from '../utils/errors';
 
 const BCRYPT_ROUNDS = 12;
+const CODE_TTL_MINUTES = 10;
 const googleClient = new OAuth2Client();
 
 function sha256(value: string): string {
   return crypto.createHash('sha256').update(value).digest('hex');
+}
+
+function hashVerificationCode(email: string, purpose: VerificationPurpose, code: string): string {
+  return sha256(`${email.trim().toLowerCase()}:${purpose}:${code.trim()}`);
+}
+
+async function verifyAndConsumeCode(email: string, purpose: VerificationPurpose, code: string): Promise<void> {
+  const row = await authRepository.findLatestActiveCode(email, purpose);
+  if (!row) {
+    throw Errors.badRequest('No active verification code found. Please request a new code.');
+  }
+  if (new Date(row.expires_at).getTime() <= Date.now()) {
+    await authRepository.consumeCode(row.code_id);
+    throw Errors.badRequest('Verification code has expired. Please request a new code.');
+  }
+  if (row.attempts >= row.max_attempts) {
+    await authRepository.consumeCode(row.code_id);
+    throw Errors.badRequest('Too many incorrect attempts. Please request a new code.');
+  }
+
+  const expectedBuf = Buffer.from(row.code_hash, 'hex');
+  const providedBuf = Buffer.from(hashVerificationCode(email, purpose, code), 'hex');
+  const matches = expectedBuf.length === providedBuf.length && crypto.timingSafeEqual(expectedBuf, providedBuf);
+
+  if (!matches) {
+    await authRepository.incrementCodeAttempts(row.code_id);
+    throw Errors.badRequest('Invalid verification code.');
+  }
+
+  await authRepository.consumeCode(row.code_id);
 }
 
 function signAccessToken(user: UserRow): string {
@@ -42,10 +74,42 @@ function sanitizeUser(user: UserRow) {
 }
 
 export const authService = {
+  async requestRegisterCode(input: { email: string; fullName?: string }) {
+    const existing = await authRepository.findUserByEmail(input.email);
+    if (existing) {
+      throw Errors.conflict('An account with this email already exists');
+    }
+
+    const code = String(crypto.randomInt(100000, 1000000));
+    const expiresAt = new Date(Date.now() + CODE_TTL_MINUTES * 60 * 1000);
+
+    await authRepository.invalidateActiveCodes(input.email, 'register');
+    await authRepository.createVerificationCode({
+      email: input.email,
+      purpose: 'register',
+      codeHash: hashVerificationCode(input.email, 'register', code),
+      expiresAt,
+    });
+
+    const delivery = await emailService.sendVerificationCode({
+      to: input.email,
+      code,
+      purpose: 'register',
+      recipientName: input.fullName,
+    });
+
+    return {
+      ok: true,
+      expiresInMinutes: CODE_TTL_MINUTES,
+      ...delivery,
+    };
+  },
+
   async register(input: {
     email: string;
     password: string;
     fullName: string;
+    verificationCode: string;
     baseCurrency?: string;
     userAgent?: string;
     ipAddress?: string;
@@ -54,6 +118,8 @@ export const authService = {
     if (existing) {
       throw Errors.conflict('An account with this email already exists');
     }
+
+    await verifyAndConsumeCode(input.email, 'register', input.verificationCode);
 
     const passwordHash = await bcrypt.hash(input.password, BCRYPT_ROUNDS);
     const user = await authRepository.createUser({
@@ -71,6 +137,56 @@ export const authService = {
       user: sanitizeUser(user),
       ...tokens,
     };
+  },
+
+  async requestPasswordResetCode(input: { email: string }) {
+    const user = await authRepository.findUserByEmail(input.email);
+    if (!user || !user.is_active) {
+      return {
+        ok: true,
+        expiresInMinutes: CODE_TTL_MINUTES,
+        deliveredVia: emailService.isSmtpConfigured() ? ('smtp' as const) : ('preview' as const),
+      };
+    }
+
+    const code = String(crypto.randomInt(100000, 1000000));
+    const expiresAt = new Date(Date.now() + CODE_TTL_MINUTES * 60 * 1000);
+
+    await authRepository.invalidateActiveCodes(input.email, 'password_reset');
+    await authRepository.createVerificationCode({
+      email: input.email,
+      purpose: 'password_reset',
+      codeHash: hashVerificationCode(input.email, 'password_reset', code),
+      expiresAt,
+    });
+
+    const delivery = await emailService.sendVerificationCode({
+      to: input.email,
+      code,
+      purpose: 'password_reset',
+      recipientName: user.full_name,
+    });
+
+    return {
+      ok: true,
+      expiresInMinutes: CODE_TTL_MINUTES,
+      ...delivery,
+    };
+  },
+
+  async resetPassword(input: { email: string; code: string; newPassword: string }) {
+    const user = await authRepository.findUserByEmail(input.email);
+    if (!user || !user.is_active) {
+      throw Errors.badRequest('Invalid verification code.');
+    }
+
+    await verifyAndConsumeCode(input.email, 'password_reset', input.code);
+
+    const passwordHash = await bcrypt.hash(input.newPassword, BCRYPT_ROUNDS);
+    await authRepository.updateUserPassword(user.user_id, passwordHash);
+    await authRepository.revokeAllUserTokens(user.user_id);
+
+    return { ok: true };
   },
 
   async login(input: {

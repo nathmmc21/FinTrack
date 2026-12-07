@@ -133,7 +133,7 @@ async function runVerification() {
     });
     assert.strictEqual(adminDbRes.status, 200);
     const dbOverview = await adminDbRes.json();
-    assert.strictEqual(dbOverview.tables.length, 15, `Expected 15 tables, got ${dbOverview.tables.length}`);
+    assert.strictEqual(dbOverview.tables.length, 16, `Expected 16 tables, got ${dbOverview.tables.length}`);
     assert.strictEqual(dbOverview.views.length, 5, `Expected 5 views, got ${dbOverview.views.length}`);
     assert.strictEqual(dbOverview.routines.length, 4, `Expected 4 stored procedures/functions, got ${dbOverview.routines.length}`);
     assert.ok(dbOverview.triggers.length >= 5, `Expected >= 5 triggers, got ${dbOverview.triggers.length}`);
@@ -336,6 +336,76 @@ async function runVerification() {
     );
     assert.strictEqual(colsRes.rows.length, 3, 'users table must contain google_sub, auth_provider, and avatar_url');
     console.log('✓ 13. Google OAuth schema, /auth/providers, and /auth/google guard verified');
+
+    // 14. 6-digit verification codes for registration & forgot password
+    const testEmail = `verify_${Date.now()}@fintrack.app`;
+    const reqRegRes = await fetch(`${baseUrl}/auth/register/request-code`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: testEmail, fullName: 'Test Verifier' }),
+    });
+    assert.strictEqual(reqRegRes.status, 200, 'register/request-code should return 200');
+    const reqRegJson = await reqRegRes.json();
+    assert.ok(/^\d{6}$/.test(reqRegJson.previewCode), 'Expected 6-digit previewCode for registration');
+
+    const badRegRes = await fetch(`${baseUrl}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: testEmail,
+        password: 'Password!123',
+        fullName: 'Test Verifier',
+        verificationCode: '000000',
+      }),
+    });
+    assert.strictEqual(badRegRes.status, 400, 'Wrong registration verification code must fail with 400');
+
+    const goodRegRes = await fetch(`${baseUrl}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: testEmail,
+        password: 'Password!123',
+        fullName: 'Test Verifier',
+        verificationCode: reqRegJson.previewCode,
+      }),
+    });
+    assert.strictEqual(goodRegRes.status, 201, 'Valid verification code must register user with 201');
+
+    const reqResetRes = await fetch(`${baseUrl}/auth/password/request-reset`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: testEmail }),
+    });
+    assert.strictEqual(reqResetRes.status, 200);
+    const reqResetJson = await reqResetRes.json();
+    assert.ok(/^\d{6}$/.test(reqResetJson.previewCode), 'Expected 6-digit previewCode for password reset');
+
+    const resetRes = await fetch(`${baseUrl}/auth/password/reset`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: testEmail,
+        code: reqResetJson.previewCode,
+        newPassword: 'NewPassword!456',
+      }),
+    });
+    assert.strictEqual(resetRes.status, 200, 'Valid reset code should update password');
+
+    const oldPassLogin = await fetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: testEmail, password: 'Password!123' }),
+    });
+    assert.strictEqual(oldPassLogin.status, 401, 'Old password must fail after reset');
+
+    const newPassLogin = await fetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: testEmail, password: 'NewPassword!456' }),
+    });
+    assert.strictEqual(newPassLogin.status, 200, 'New password must succeed after reset');
+    console.log('✓ 14. 6-digit registration & forgot-password verification codes verified');
 
     console.log('\nALL FINTRACK VERIFICATION CHECKS PASSED!');
   } finally {

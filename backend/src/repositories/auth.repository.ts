@@ -26,6 +26,17 @@ export interface RefreshTokenRow {
   replaced_by_token_id: string | null;
 }
 
+export interface VerificationCodeRow {
+  code_id: string;
+  email: string;
+  purpose: 'register' | 'password_reset';
+  code_hash: string;
+  attempts: number;
+  max_attempts: number;
+  expires_at: string;
+  consumed_at: string | null;
+}
+
 export const authRepository = {
   async findUserByEmail(email: string): Promise<UserRow | null> {
     const res = await db.query<UserRow>(
@@ -83,7 +94,21 @@ export const authRepository = {
        RETURNING user_id`,
       [roleId, params.email, params.passwordHash, params.fullName, params.baseCurrency]
     );
-    const created = await this.findUserById(res.rows[0].user_id);
+    const userId = res.rows[0].user_id;
+
+    // Create a starter checking account so newly registered users can track or scan right away
+    const checkingType = await db.query<{ account_type_id: number }>(
+      "SELECT account_type_id FROM account_types WHERE type_code = 'checking' LIMIT 1"
+    );
+    if (checkingType.rows.length > 0) {
+      await db.query(
+        `INSERT INTO accounts (user_id, account_type_id, account_name, current_balance)
+         VALUES ($1, $2, 'Main Checking', 0.00)`,
+        [userId, checkingType.rows[0].account_type_id]
+      );
+    }
+
+    const created = await this.findUserById(userId);
     if (!created) throw new Error('Failed to load newly created user');
     return created;
   },
@@ -175,5 +200,59 @@ export const authRepository = {
 
   async revokeAllUserTokens(userId: string): Promise<void> {
     await db.query('UPDATE refresh_tokens SET revoked_at = NOW() WHERE user_id = $1 AND revoked_at IS NULL', [userId]);
+  },
+
+  async invalidateActiveCodes(email: string, purpose: 'register' | 'password_reset'): Promise<void> {
+    await db.query(
+      `UPDATE verification_codes
+       SET consumed_at = NOW()
+       WHERE LOWER(email) = LOWER($1) AND purpose = $2 AND consumed_at IS NULL`,
+      [email, purpose]
+    );
+  },
+
+  async createVerificationCode(params: {
+    email: string;
+    purpose: 'register' | 'password_reset';
+    codeHash: string;
+    expiresAt: Date;
+  }): Promise<string> {
+    const res = await db.query<{ code_id: string }>(
+      `INSERT INTO verification_codes (email, purpose, code_hash, expires_at)
+       VALUES (LOWER($1), $2, $3, $4)
+       RETURNING code_id`,
+      [params.email, params.purpose, params.codeHash, params.expiresAt.toISOString()]
+    );
+    return res.rows[0].code_id;
+  },
+
+  async findLatestActiveCode(email: string, purpose: 'register' | 'password_reset'): Promise<VerificationCodeRow | null> {
+    const res = await db.query<VerificationCodeRow>(
+      `SELECT code_id, email, purpose, code_hash, attempts, max_attempts, expires_at, consumed_at
+       FROM verification_codes
+       WHERE LOWER(email) = LOWER($1) AND purpose = $2 AND consumed_at IS NULL
+       ORDER BY created_at DESC
+       LIMIT 1`,
+      [email, purpose]
+    );
+    return res.rows[0] ?? null;
+  },
+
+  async incrementCodeAttempts(codeId: string): Promise<void> {
+    await db.query('UPDATE verification_codes SET attempts = attempts + 1 WHERE code_id = $1', [codeId]);
+  },
+
+  async consumeCode(codeId: string): Promise<void> {
+    await db.query('UPDATE verification_codes SET consumed_at = NOW() WHERE code_id = $1', [codeId]);
+  },
+
+  async updateUserPassword(userId: string, passwordHash: string): Promise<void> {
+    await db.query(
+      `UPDATE users
+       SET password_hash = $2,
+           auth_provider = CASE WHEN google_sub IS NOT NULL THEN 'hybrid' ELSE 'local' END
+       WHERE user_id = $1`,
+      [userId, passwordHash]
+    );
   },
 };
