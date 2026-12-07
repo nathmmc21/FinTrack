@@ -12,6 +12,7 @@ import {
   Menu,
   X,
   Plus,
+  ScanLine,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { BrandLogo } from './BrandLogo';
@@ -23,6 +24,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/budgets': 'Categorized Budgets',
   '/goals': 'Financial Goals',
   '/ai-insights': 'AI Insights & Forecaster',
+  '/scanner': 'Smart Receipt Scanner',
   '/admin': 'Governance & SQL Console',
 };
 
@@ -40,7 +42,10 @@ export const AppShell: React.FC = () => {
     { to: '/goals', label: 'Goals', icon: Target },
   ];
 
-  const intelligenceNav = [{ to: '/ai-insights', label: 'AI Insights & Forecast', icon: Sparkles }];
+  const intelligenceNav = [
+    { to: '/ai-insights', label: 'AI Insights & Forecast', icon: Sparkles },
+    { to: '/scanner', label: 'Receipt Scanner', icon: ScanLine },
+  ];
 
   const governanceNav =
     user?.role === 'admin' || user?.role === 'analyst'
@@ -205,6 +210,14 @@ export const AppShell: React.FC = () => {
             >
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
               AI Engine Active
+            </Link>
+            <Link
+              to="/scanner"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-xs transition hover:bg-slate-50"
+            >
+              <ScanLine className="h-3.5 w-3.5 text-emerald-600" />
+              <span className="hidden sm:inline">Scan Receipt</span>
+              <span className="sm:hidden">Scan</span>
             </Link>
             <Link
               to="/transactions"

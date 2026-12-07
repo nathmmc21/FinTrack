@@ -294,6 +294,26 @@ async function runVerification() {
       await new Promise<void>((resolve) => tlsServer.close(() => resolve()));
     }
 
+    // 12. Smart Receipt Parser AI endpoint
+    const receiptRes = await fetch(`${baseUrl}/ai/parse-receipt`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${userSession.token}`,
+      },
+      body: JSON.stringify({
+        rawText:
+          'STARBUCKS COFFEE #4421\n1204 MARKET ST\nDATE 2026-12-07\nGRANDE OAT LATTE 5.95\nICED MATCHA LATTE 5.45\nALMOND CROISSANT 3.45\nSUBTOTAL 13.60\nTAX 1.25\nGRAND TOTAL $14.85',
+      }),
+    });
+    assert.strictEqual(receiptRes.status, 200, 'parse-receipt should return 200');
+    const parsedReceipt = await receiptRes.json();
+    assert.strictEqual(parsedReceipt.amount, 14.85, `Expected receipt total 14.85, got ${parsedReceipt.amount}`);
+    assert.strictEqual(parsedReceipt.transactionDate, '2026-12-07');
+    assert.strictEqual(parsedReceipt.categoryName, 'Dining & Coffee');
+    assert.ok(parsedReceipt.lineItems.length >= 3, 'Expected extracted line items');
+    console.log('✓ 12. AI receipt parser (merchant, total, date, line items & category) verified');
+
     console.log('\nALL FINTRACK VERIFICATION CHECKS PASSED!');
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));

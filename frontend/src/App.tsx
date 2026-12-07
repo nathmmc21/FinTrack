@@ -10,6 +10,7 @@ import { BudgetsPage } from './pages/BudgetsPage';
 import { GoalsPage } from './pages/GoalsPage';
 import { AIInsightsPage } from './pages/AIInsightsPage';
 import { AdminPage } from './pages/AdminPage';
+import { ScannerPage } from './pages/ScannerPage';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, loading } = useAuth();
@@ -52,6 +53,7 @@ export function App() {
             <Route path="budgets" element={<BudgetsPage />} />
             <Route path="goals" element={<GoalsPage />} />
             <Route path="ai-insights" element={<AIInsightsPage />} />
+            <Route path="scanner" element={<ScannerPage />} />
             <Route
               path="admin"
               element={

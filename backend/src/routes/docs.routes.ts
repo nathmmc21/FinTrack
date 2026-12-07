@@ -63,6 +63,7 @@ router.get('/', (_req: Request, res: Response) => {
       '/ai/insights': { get: { summary: 'List active AI-generated financial insights' } },
       '/ai/insights/{id}/dismiss': { patch: { summary: 'Dismiss an AI insight' } },
       '/ai/subscriptions': { get: { summary: 'Detect recurring subscriptions from transaction cadence' } },
+      '/ai/parse-receipt': { post: { summary: 'Extract merchant, total, date, line items, and AI category from OCR receipt text' } },
       '/admin/analytics': { get: { summary: 'RBAC (admin, analyst): Platform & AI telemetry' } },
       '/admin/db-overview': { get: { summary: 'RBAC (admin, analyst): Live PostgreSQL schema, views, procedures, triggers catalog' } },
       '/admin/users': { get: { summary: 'RBAC (admin): List all user accounts' } },

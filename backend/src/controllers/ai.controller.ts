@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { aiCategorizerService } from '../services/ai-categorizer.service';
 import { aiForecastService } from '../services/ai-forecast.service';
+import { receiptParserService } from '../services/receipt-parser.service';
 import { Errors } from '../utils/errors';
 
 export const aiController = {
@@ -73,6 +74,15 @@ export const aiController = {
     try {
       const subscriptions = await aiForecastService.detectSubscriptions(req.user!.userId);
       res.json({ subscriptions });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async parseReceipt(req: Request, res: Response, next: NextFunction) {
+    try {
+      const parsed = await receiptParserService.parseReceiptText(req.user!.userId, req.body.rawText);
+      res.json(parsed);
     } catch (err) {
       next(err);
     }

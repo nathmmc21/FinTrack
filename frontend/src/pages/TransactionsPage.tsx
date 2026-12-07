@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Upload, Search, Sparkles, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Plus, Upload, Search, Sparkles, Trash2, ChevronLeft, ChevronRight, ScanLine } from 'lucide-react';
 import { apiRequest, ApiError } from '../api/client';
 import { Account, Category, Transaction } from '../types';
 import { formatCurrency, formatDate } from '../utils/format';
@@ -243,6 +244,13 @@ export const TransactionsPage: React.FC = () => {
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5">
+          <Link
+            to="/scanner"
+            className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
+          >
+            <ScanLine className="h-4 w-4" />
+            Scan Receipt
+          </Link>
           <button
             type="button"
             onClick={() => {
